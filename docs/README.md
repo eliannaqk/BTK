@@ -6,7 +6,8 @@
 - `RESULTS_AND_LIMITATIONS.md`: evidence, caveats, and interpretation.
 - `NEXT_STEPS.md`: prioritized experiments and computational work.
 - `PROVENANCE.md`: exact source paths and historical run lineage.
-- `GITHUB_SETUP.md`: validation, commit, push, and Pages instructions.
+- `GITHUB_SETUP.md`: current remote, validation, updates, and the one-time
+  owner setting required before the manual Pages deployment.
 - `PROJECT_DESCRIPTION_TEMPLATE.md`: a concise description Elianna can edit.
 
 Update this index whenever documentation is added or removed.

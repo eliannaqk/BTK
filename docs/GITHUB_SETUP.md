@@ -1,7 +1,9 @@
 # GitHub setup
 
-Nothing has been pushed. Review data-sharing permissions and choose a license
-before making the repository public.
+The handoff is pushed to the public repository
+<https://github.com/eliannaqk/BTK> on branch `main`. Review the current public
+data-sharing status and choose a license before inviting reuse outside the
+collaboration.
 
 ## Validate the local export
 
@@ -19,27 +21,31 @@ committed. Confirm the largest file remains below 100 MB:
 find . -type f -printf '%s\t%p\n' | sort -nr | head
 ```
 
-## Initialize and push after review
+## Clone and update
 
 ```bash
-cd /home/eqk3/btk_tki_conditional_nanobodies
-git init -b main
-git add .
-git status --short
-git commit -m "Initial BTK TKI-conditional nanobody handoff"
-git remote add origin git@github.com:eliannaqk/BTK.git
-git push -u origin main
+git clone git@github.com:eliannaqk/BTK.git
+cd BTK
+python scripts/verify_repository.py
 ```
 
-Do not commit credentials. If a private remote already exists, verify it with
-`git remote -v` before pushing.
+Before pushing updates, refresh `summary.text`, the README in every changed
+folder, and `MANIFEST.sha256`; then run the verifier and tests. Do not commit
+credentials or cluster caches.
 
 ## GitHub Pages
 
-`.github/workflows/pages.yml` publishes the `website/` directory when changes
-reach `main`. In the GitHub repository settings, set Pages source to GitHub
-Actions. The deployed root is the best-binder dashboard; the filtering
-explanation is at `/FILTERING.html`.
+GitHub requires an owner or maintainer to perform the one-time Pages setup:
 
-If Pages is not wanted, delete the Pages workflow before the first push. The
-website can always be viewed locally with `python -m http.server`.
+1. Open **Settings → Pages** in `eliannaqk/BTK`.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open **Actions → Deploy dashboard to GitHub Pages → Run workflow**.
+
+`.github/workflows/pages.yml` is manual-only until that setup is complete; the
+repository workflow token cannot create the Pages site. A successful run will
+publish `website/` at <https://eliannaqk.github.io/BTK/>. The deployed root is
+the best-binder dashboard, and its filtering explanation is at
+`/BTK/FILTERING.html`.
+
+If Pages is not wanted, the manual workflow can remain unused or be deleted.
+The website can always be viewed locally with `python -m http.server`.

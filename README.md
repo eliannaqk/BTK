@@ -101,5 +101,6 @@ Model weights, AF3 databases, MSAs, feature caches, raw trajectories, and
 scratch outputs are intentionally excluded.
 
 No license has been selected. Add an appropriate license before making the
-repository public. See [GitHub setup](docs/GITHUB_SETUP.md); no remote has been
-created and nothing has been pushed by this handoff.
+repository available for reuse. The handoff is pushed to
+<https://github.com/eliannaqk/BTK>; see [GitHub setup](docs/GITHUB_SETUP.md)
+for the one-time Pages setting required to publish the dashboard.

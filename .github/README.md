@@ -1,6 +1,6 @@
 # GitHub automation
 
 `workflows/ci.yml` validates the Python package and export on pushes/PRs.
-`workflows/pages.yml` deploys the static `website/` directory from `main`.
-Review repository permissions and Pages settings before enabling public
-deployment.
+`workflows/pages.yml` manually deploys the static `website/` directory after
+an owner selects **GitHub Actions** under **Settings → Pages**. See
+`docs/GITHUB_SETUP.md` for the one-time setup.

@@ -15,5 +15,7 @@
   and pushed the initial collaborator handoff to the `main` branch.
 - A clean-clone integrity check exposed Git line-ending normalization in seven
   legacy/reference CSV files. Updated `.gitattributes` to preserve their bytes,
-  renormalized the index, and enabled automatic GitHub Pages setup in the Pages
-  workflow so the dashboard can deploy without a manual repository-settings step.
+  renormalized the index, and verified the pushed clone independently.
+- GitHub CI passed. GitHub Pages requires an owner/maintainer to select GitHub
+  Actions as the publishing source; the workflow is manual-only until that
+  one-time setting is enabled, and the exact steps are in `docs/GITHUB_SETUP.md`.
