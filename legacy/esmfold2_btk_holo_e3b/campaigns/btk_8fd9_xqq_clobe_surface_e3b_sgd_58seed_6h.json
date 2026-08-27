@@ -1,0 +1,21 @@
+{
+  "study_id": "btk_8fd9_xqq_clobe_surface_e3b_sgd_58seed_6h",
+  "status": "user_authorized_six_hour_holo_surface_e3b_campaign",
+  "panel_authorized": true,
+  "purpose": "Six-hour BTK 8FD9+XQQ holo E3-B SGD VHH production campaign anchored to one nine-residue C-lobe surface, with automatic official AF3 holo then apo confirmation.",
+  "fixed_inputs": {
+    "target_name": "BTK_8FD9_chain_A_holo",
+    "target_sequence": "MEIDPKDLTFLKELGTGQFGVVKYGKWRGQYDVAIRMIREGSMSEDEFIEEAKVMMNLSHEKLVQLYGVCTKQRPIFIITEYMANGCLLNYLREMRHRFQTQQLLEMCKDVCEAMEYLESKQFLHRDLAARNCLVNDQGVVKVSDFGMTRYVLDDEYTSSTGSKFPVKWASPEVLMYSKFSSKSDIWAFGVLMWEIYSLGKMPYERFTNSETAEHIAQGLRLPRPHLASERVYTIMYSCWHEKADERPSFKILLSNILDVMDEESHHHHHH",
+    "ligand": {"id": "L", "ccd": ["XQQ"], "role": "holo_context_only_not_contact_epitope"},
+    "binder_name": "btk_vhh_cdr123_len122",
+    "binder_prompt_runtime": "EVQLVESGGGLVQPGGSLRLSCAASG#########WFRQAPGKEREF###########NADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYC################WGQGTLVTVSS",
+    "is_antibody": true,
+    "hotspot_source_pdb_residues": [543, 544, 547, 548, 549, 550, 551, 552, 553],
+    "hotspot_target_positions_1based": [149, 150, 153, 154, 155, 156, 157, 158, 159]
+  },
+  "objective": {"optimizer": "sgd", "e3b_weight": 0.5, "e3b_num_contacts": 2, "e3b_contact_cutoff_angstrom": 15.0},
+  "arms": ["e3b"],
+  "seeds": [7601, 7602, 7603, 7604, 7605, 7606, 7607, 7608, 7609, 7610, 7611, 7612, 7613, 7614, 7615, 7616, 7617, 7618, 7619, 7620, 7621, 7622, 7623, 7624, 7625, 7626, 7627, 7628, 7629, 7630, 7631, 7632, 7633, 7634, 7635, 7636, 7637, 7638, 7639, 7640, 7641, 7642, 7643, 7644, 7645, 7646, 7647, 7648, 7649, 7650, 7651, 7652, 7653, 7654, 7655, 7656, 7657, 7658],
+  "runtime": {"batch_size": 1, "panel_h200_workers": 1, "panel_time_limit": "06:00:00", "tutorial_steps": 150, "use_scaling_critics": false, "deterministic_controls": {"python_hash_seed": 0, "cublas_workspace_config": ":4096:8", "tf32": false, "torch_deterministic_algorithms": true}},
+  "af3_confirmation": {"enabled": true, "generator_min_btk_vhh_distogram_iptm_proxy": 0.80, "generator_score_comparison": "strictly_greater", "minimum_holo_iptm": 0.80, "minimum_holo_iptm_comparison": "strictly_greater", "minimum_surface_hotspot_hits": 2, "holo_template": "/home/eqk3/MDK_mber/BTK/handoff/templates/btk_holo_full_pipeline_template.json", "apo_template": "/home/eqk3/MDK_mber/BTK/handoff/templates/btk_apo_template.json", "model_seed": 817950683, "hotspot_sequence_positions_1based": [149, 150, 153, 154, 155, 156, 157, 158, 159], "hotspot_contact_cutoff_angstrom": 5.0}
+}

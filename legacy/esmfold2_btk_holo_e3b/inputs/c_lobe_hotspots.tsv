@@ -1,0 +1,13 @@
+# source_pdb_chain	source_pdb_residue	amino_acid	btk_target_sequence_position_1based	selection_reason
+A	555	T	161	full_length_survivor_c_lobe_footprint
+A	566	P	172	full_length_survivor_c_lobe_footprint
+A	567	E	173	full_length_survivor_c_lobe_footprint
+A	569	L	175	full_length_survivor_c_lobe_footprint
+A	570	M	176	full_length_survivor_c_lobe_footprint
+A	573	K	179	full_length_survivor_c_lobe_footprint
+A	603	N	209	full_length_survivor_c_lobe_footprint
+A	607	A	213	full_length_survivor_c_lobe_footprint
+A	608	E	214	full_length_survivor_c_lobe_footprint
+A	611	A	217	full_length_survivor_c_lobe_footprint
+A	613	G	219	full_length_survivor_c_lobe_footprint
+A	615	R	221	full_length_survivor_c_lobe_footprint

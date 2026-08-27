@@ -1,0 +1,45 @@
+{
+  "study_id": "btk_8fd9_xqq_clobe_core_e3b_sgd_smoke",
+  "status": "user_authorized_strict_core_e3b_deterministic_smoke",
+  "panel_authorized": false,
+  "purpose": "Validate the isolated BTK 8FD9+XQQ strict-core E3-B arm before any panel: only the cross-context dSASA hotspots T149 and Y157 receive E3-B epitope weight.",
+  "fixed_inputs": {
+    "target_name": "BTK_8FD9_chain_A_holo",
+    "target_sequence": "MEIDPKDLTFLKELGTGQFGVVKYGKWRGQYDVAIRMIREGSMSEDEFIEEAKVMMNLSHEKLVQLYGVCTKQRPIFIITEYMANGCLLNYLREMRHRFQTQQLLEMCKDVCEAMEYLESKQFLHRDLAARNCLVNDQGVVKVSDFGMTRYVLDDEYTSSTGSKFPVKWASPEVLMYSKFSSKSDIWAFGVLMWEIYSLGKMPYERFTNSETAEHIAQGLRLPRPHLASERVYTIMYSCWHEKADERPSFKILLSNILDVMDEESHHHHHH",
+    "ligand": {
+      "id": "L",
+      "ccd": ["XQQ"],
+      "role": "holo_context_only_not_contact_epitope"
+    },
+    "binder_name": "btk_vhh_cdr123_len122",
+    "binder_prompt_runtime": "EVQLVESGGGLVQPGGSLRLSCAASG#########WFRQAPGKEREF###########NADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYC################WGQGTLVTVSS",
+    "is_antibody": true,
+    "hotspot_source_pdb_residues": [543, 551],
+    "hotspot_target_positions_1based": [149, 157]
+  },
+  "objective": {
+    "optimizer": "sgd",
+    "e3b_weight": 0.5,
+    "e3b_num_contacts": 2,
+    "e3b_contact_cutoff_angstrom": 15.0
+  },
+  "arms": ["e3b"],
+  "seeds": [7601],
+  "runtime": {
+    "batch_size": 1,
+    "time_limit": "00:45:00",
+    "tutorial_steps": 150,
+    "use_scaling_critics": false,
+    "deterministic_controls": {
+      "python_hash_seed": 0,
+      "cublas_workspace_config": ":4096:8",
+      "tf32": false,
+      "torch_deterministic_algorithms": true
+    }
+  },
+  "af3_confirmation": {
+    "enabled": false,
+    "future_panel_gate": "retain the completed broad nine-residue C-lobe AF3 surface-contact gate until separately changed",
+    "future_core_contact_report_target_positions_1based": [149, 157]
+  }
+}

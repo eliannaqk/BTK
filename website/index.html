@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTK Nanobody Dashboard</title>
+<script src="3Dmol-min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --bg2: #1e293b; --bg3: #334155;
+  --text: #e2e8f0; --text2: #94a3b8; --accent: #38bdf8;
+  --green: #4ade80; --red: #f87171; --orange: #fb923c; --purple: #a78bfa;
+  --yellow: #facc15; --pink: #f472b6;
+  --border: #475569;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+.container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+h1 { font-size: 1.8rem; margin-bottom: 4px; }
+h2 { font-size: 1.3rem; margin-bottom: 12px; color: var(--accent); }
+h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.subtitle { color: var(--text2); font-size: 0.9rem; margin-bottom: 20px; }
+.grid { display: grid; gap: 16px; }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1200px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.stat-card { text-align: center; }
+.stat-card .value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+.stat-card .label { font-size: 0.85rem; color: var(--text2); margin-top: 4px; }
+.stat-card .detail { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font-size: 0.85rem; transition: all 0.2s; }
+.tab:hover { background: var(--bg3); }
+.tab.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { background: var(--bg3); position: sticky; top: 0; cursor: pointer; user-select: none; font-weight: 600; z-index: 1; }
+th:hover { background: #3b4f6b; }
+th .sort-arrow { margin-left: 4px; font-size: 0.7rem; }
+td { color: var(--text2); }
+tr:hover td { background: rgba(56, 189, 248, 0.05); color: var(--text); }
+tr.cluster-rep td { color: var(--accent); font-weight: 500; }
+.table-wrap { max-height: 600px; overflow: auto; border-radius: 8px; border: 1px solid var(--border); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.badge-pass { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+.badge-fail { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+.filter-bar { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.filter-bar input, .filter-bar select { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-size: 0.85rem; }
+.filter-bar label { font-size: 0.85rem; color: var(--text2); }
+.viewer-container { width: 100%; height: 550px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.viewer-side { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.viewer-panel { border-radius: 8px; overflow: hidden; border: 2px solid var(--border); }
+.viewer-panel h3 { padding: 8px 12px; background: var(--bg3); font-size: 0.9rem; margin: 0; }
+.viewer-panel .viewer-box { width: 100%; height: 500px; position: relative; }
+.bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 10px 0; }
+.bar { background: var(--accent); border-radius: 3px 3px 0 0; min-width: 20px; transition: all 0.3s; position: relative; }
+.bar:hover { background: var(--green); }
+.bar-label { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 0.65rem; color: var(--text2); white-space: nowrap; }
+.bar-value { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--text); }
+.hotspot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+.hotspot-cell { text-align: center; padding: 8px; border-radius: 8px; font-weight: 600; }
+.cluster-card { background: var(--bg3); border-radius: 8px; padding: 12px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+.cluster-card:hover { border-color: var(--accent); }
+.cluster-card.selected { border-color: var(--green); background: rgba(74, 222, 128, 0.1); }
+.cluster-card .cid { font-size: 0.75rem; color: var(--text2); }
+.cluster-card .rep { font-size: 0.8rem; color: var(--accent); }
+.cluster-card .metrics { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+.section { margin-bottom: 32px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text2); margin-top: 8px; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+#designInfo { padding: 12px; background: var(--bg3); border-radius: 8px; margin-bottom: 12px; display: none; }
+#designInfo .metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; font-size: 0.85rem; }
+#designInfo .metric .mlabel { color: var(--text2); font-size: 0.75rem; }
+#designInfo .metric .mvalue { font-weight: 600; }
+.viewer-toggle { display: flex; gap: 8px; }
+.viewer-toggle button { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 0.85rem; }
+.viewer-toggle button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.viewer-toggle button:hover { background: var(--bg3); border-color: var(--accent); }
+.click-hint { font-size: 0.8rem; color: var(--text2); padding: 6px 12px; background: var(--bg3); border-radius: 6px; display: inline-block; }
+.loading { text-align: center; padding: 40px; color: var(--text2); }
+.loading .spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.seq-display { font-family: 'Courier New', monospace; font-size: 0.82rem; word-break: break-all; padding: 10px; background: var(--bg); border-radius: 6px; margin-top: 8px; line-height: 1.8; }
+.seq-display .cdr1 { background: var(--orange); color: var(--bg); padding: 1px 0; border-radius: 2px; }
+.seq-display .cdr2 { background: #ee5a24; color: white; padding: 1px 0; border-radius: 2px; }
+.seq-display .cdr3 { background: var(--pink); color: var(--bg); padding: 1px 0; border-radius: 2px; }
+.pipeline-stage { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--bg3); border-radius: 8px; margin-bottom: 8px; }
+.pipeline-stage .stage-name { flex: 1; font-size: 0.9rem; }
+.pipeline-stage .stage-count { font-size: 1.1rem; font-weight: 700; color: var(--accent); min-width: 50px; text-align: right; }
+.pipeline-stage .stage-bar { flex: 2; height: 20px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.pipeline-stage .stage-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.5s; }
+.copy-btn { padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 0.75rem; }
+.copy-btn:hover { background: var(--accent); color: var(--bg); }
+tr.final10-star td { background: rgba(250, 204, 21, 0.07); }
+tr.final10-star:hover td { background: rgba(250, 204, 21, 0.12); }
+.star-marker { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:rgba(250,204,21,0.18); color:var(--yellow); border:1px solid rgba(250,204,21,0.45); font-weight:700; font-size:0.78rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>BTK Nanobody Dashboard</h1>
+  <p class="subtitle">Current corrected round_023 best candidates are shown first. The older round_011 curated dashboard table remains below for historical comparison. KD holo = BTK+Nb+ligand; KD apo = BTK+Nb; FL holo = full-length BTK+Nb+ligand.</p>
+  <div class="card" style="margin-bottom:20px;border-left:5px solid var(--orange);">
+    <strong>Interpretation gate:</strong> high holo iPTM alone is not ligand selectivity.
+    Read the <a href="FILTERING.html" style="color:var(--accent);">explicit filtering contract</a>
+    before nominating a binder. The two current send-forward rows still require matched
+    full-length apo validation and experimental holo/apo binding tests.
+  </div>
+
+<!-- ROUND023_BEST_START -->
+  <div class="section" id="round023Best">
+    <h2 style="color: var(--green);">Current Best Nanobodies: Corrected round_023</h2>
+    <p class="subtitle">Updated 2026-07-02 17:37 EDT. Corrected no-hotspot-gate set from round_023: 9 ligand-selective/developability-pass candidates, with supplemental full-length AF3 completed for the 4 patch1-edge candidates.</p>
+    <div class="grid grid-4">
+      <div class="card stat-card"><div class="value" style="color:var(--accent);">9</div><div class="label">Corrected Final Candidates</div><div class="detail">stage5 with hotspot min-hits 0</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">3</div><div class="label">FL Holo iPTM &ge; 0.8</div><div class="detail">full-length BTK holo AF3</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">2</div><div class="label">Send-Forward Picks</div><div class="detail">FL iPTM &ge; 0.8 and contact pass</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--red);">0/4</div><div class="label">Supplemental Patch1 Pass</div><div class="detail">extra candidates above FL iPTM 0.8</div></div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3>Ranked Current Candidates</h3>
+      <p class="subtitle">Recommendation uses full-length holo iPTM first, then whether the full-length model keeps the kinase-domain contact footprint. The four recovered patch1-edge candidates completed AF3 but are below the 0.8 full-length iPTM cutoff.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Recommendation</th><th>Design</th><th>Structure</th><th>Patch</th><th>KD Holo</th><th>KD Apo</th><th>&Delta;iPTM</th><th>FL Holo</th><th>FL iplDDT</th><th>FL ipAE</th><th>Contact</th><th>Recall</th><th>Jaccard</th><th>Sequence</th></tr></thead>
+          <tbody>
+      <tr><td>1</td><td><span class="badge badge-pass">Send-forward</span></td><td><code>nlobe_overlap_ci05_1888480_binder0</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder0')">View</button></td><td>N-lobe overlap</td><td>0.88</td><td>0.50</td><td>0.38</td><td>0.90</td><td>93.5</td><td>1.72</td><td><span class="badge badge-pass">pass</span></td><td>0.47</td><td>0.21</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFDIGDEAMSWFRQAPGKEREFLAKIWTRGTTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARYSPGPTGYTLEYNYWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>2</td><td><span class="badge badge-pass">Send-forward</span></td><td><code>nlobe_overlap_ci05_1888480_binder1</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder1')">View</button></td><td>N-lobe overlap</td><td>0.89</td><td>0.54</td><td>0.35</td><td>0.86</td><td>91.1</td><td>2.55</td><td><span class="badge badge-pass">pass</span></td><td>0.53</td><td>0.20</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFDIGDEAMSWFRQAPGKEREFLAKIWTRGTTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARYSPGPTGYTLTYNYWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>3</td><td><span class="badge ">Backup: contact mismatch</span></td><td><code>nlobe_overlap_ci05_1888480_binder3</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder3')">View</button></td><td>N-lobe overlap</td><td>0.89</td><td>0.49</td><td>0.40</td><td>0.88</td><td>93.2</td><td>2.04</td><td><span class="badge badge-fail">fail</span></td><td>0.50</td><td>0.17</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFDISDYAMSWFRQAPGKEREFLAKIWTRGSTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARYSPGPTGYTLEYNYWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>4</td><td><span class="badge ">Near miss</span></td><td><code>nlobe_overlap_ci05_9172753_binder7</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_nlobe_overlap_ci05_9172753_binder7')">View</button></td><td>N-lobe overlap</td><td>0.83</td><td>0.51</td><td>0.32</td><td>0.78</td><td>89.2</td><td>4.67</td><td><span class="badge badge-pass">pass</span></td><td>0.47</td><td>0.17</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGYDFSSYSMSWFRQAPGKEREFLARIYPSGNTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARRYANSKTYSLEYDYWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>5</td><td><span class="badge badge-fail">KD-only selective</span></td><td><code>alphac_overlap_ci05_5253849_binder1</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_alphac_overlap_ci05_5253849_binder1')">View</button></td><td>alphaC overlap</td><td>0.92</td><td>0.22</td><td>0.70</td><td>0.49</td><td>72.6</td><td>18.16</td><td><span class="badge badge-pass">pass</span></td><td>0.25</td><td>0.15</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFTISGYWLAWFRQAPGKEREFLVEIYTDGNTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARDDDDTGGTYETYKYWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>6</td><td><span class="badge badge-fail">Full-length fail</span></td><td><code>patch1_edge_overlap_ci05_6254575_binder9</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_patch1_edge_overlap_ci05_6254575_binder9')">View</button></td><td>patch1 edge overlap</td><td>0.85</td><td>0.57</td><td>0.28</td><td>0.68</td><td>72.5</td><td>8.20</td><td><span class="badge badge-pass">pass</span></td><td>0.28</td><td>0.16</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGYDISSYYVSWFRQAPGKEREFLAVIYTSGSTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARFSGTHGGSGLHYSNWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>7</td><td><span class="badge badge-fail">Full-length fail</span></td><td><code>patch1_edge_overlap_ci05_2808756_binder1</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder1')">View</button></td><td>patch1 edge overlap</td><td>0.89</td><td>0.67</td><td>0.22</td><td>0.67</td><td>82.3</td><td>8.82</td><td><span class="badge badge-pass">pass</span></td><td>0.39</td><td>0.18</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFDISSYSMSWFRQAPGKEREFLAVIYISGNTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWHSHGGGYGYGYDIWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>8</td><td><span class="badge badge-fail">Full-length fail</span></td><td><code>patch1_edge_overlap_ci05_2808756_binder6</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder6')">View</button></td><td>patch1 edge overlap</td><td>0.92</td><td>0.46</td><td>0.46</td><td>0.60</td><td>74.7</td><td>12.83</td><td><span class="badge badge-pass">pass</span></td><td>0.42</td><td>0.23</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFDISSYYMSWFRQAPGKEREFLAVIYISGSTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWHSHGGGYGYGYDIWGQGTLVTVSS</div></details></td></tr>
+      <tr><td>9</td><td><span class="badge badge-fail">Full-length fail</span></td><td><code>patch1_edge_overlap_ci05_2808756_binder0</code></td><td><button class="copy-btn" onclick="selectDesign('BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder0')">View</button></td><td>patch1 edge overlap</td><td>0.93</td><td>0.48</td><td>0.45</td><td>0.51</td><td>68.1</td><td>16.32</td><td><span class="badge badge-pass">pass</span></td><td>0.42</td><td>0.24</td><td><details><summary>seq</summary><div class="seq-display">EVQLVESGGGLVQPGGSLRLSCAASGFDISSYYMSWFRQAPGKEREFLAVIYISGNTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWHSHGGGYGYGYDIWGQGTLVTVSS</div></details></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<!-- ROUND023_BEST_END -->
+
+  <div class="section" id="selectedTestSet">
+    <h2 style="color: var(--green);">Final 10 Selected/Test FASTA: 10 Designs</h2>
+    <p class="subtitle">Explicit view of `/home/eqk3/MDK_mber/BTK/data/btk_round011_selected_10 (4).fasta`. These 10 designs are starred, pre-selected for FASTA download, and pulled from the same dashboard data as the All Designs tab. ABMER columns are protein-only single-frame MM/GBSA holo/apo scores when available.</p>
+    <div class="card">
+      <div class="filter-bar">
+        <span id="selectedTestCount" style="color: var(--accent); font-size: 0.85rem;"></span>
+        <button class="copy-btn" onclick="document.getElementById('searchInput').value='8829653_binder1'; filterTable(); switchTab('table');">Find 8829653</button>
+      </div>
+      <div class="table-wrap" style="max-height:360px;">
+        <table>
+          <thead><tr><th>#</th><th>Star</th><th>Design</th><th>Source</th><th>Recommendation</th><th>Patch</th><th>KD Holo</th><th>KD Apo</th><th>&Delta;iPTM</th><th>FL Holo A-B</th><th>FL Holo Global</th><th>Contact</th><th>Boltz</th><th>MINT</th><th>dG_REU</th><th>Amber Holo</th><th>Amber Apo</th><th>Amber H-A</th><th>Structure</th></tr></thead>
+          <tbody id="selectedTestBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<!-- LIVE_STATUS_START -->
+  <div class="section" id="liveStatus">
+    <h2 style="color: var(--green);">Current BTK Campaign Snapshot</h2>
+    <p class="subtitle">Updated 2026-06-13 12:19 EDT. The table below is a live status snapshot; the legacy design table remains the curated round_011 final set.</p>
+    <p><a class="copy-btn" href="btk_hotspot_designations.html">Hotspot designations and full-length dSASA</a></p>
+    <div class="grid grid-4">
+      <div class="card stat-card"><div class="value" style="color:var(--green);">246</div><div class="label">Daemon Source Designs</div><div class="detail">current source iPTM &gt;= 0.70</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--accent);">145</div><div class="label">Displayed Filtering Round</div><div class="detail">round_021 completed</div></div>
+      <div class="card stat-card"><div class="value">round_022</div><div class="label">Active Round</div><div class="detail">controller continues newer accepts</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">41</div><div class="label">Holo AF3 iPTM &gt;= 0.8</div><div class="detail">of 145 completed holo designs</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">30</div><div class="label">Holo A-B iPTM &gt;= 0.8</div><div class="detail">chain-pair interface iPTM</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">1</div><div class="label">Ligand-Selective Pass</div><div class="detail">core KD stage3 pass rows</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">1</div><div class="label">Core Filter Pass</div><div class="detail">stage5 developability pass rows</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">145/145</div><div class="label">PyRosetta</div><div class="detail">dG_REU/dSASA rows complete</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">1/1</div><div class="label">Boltz</div><div class="detail">orthogonal validation rows</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">1/1</div><div class="label">MINT Self</div><div class="detail">starts after Boltz</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">1</div><div class="label">Final Filtered</div><div class="detail">Final filtered rows are available in the active filtering round outputs.</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--purple);">1/1</div><div class="label">Full-Length Cache</div><div class="detail">1/1 full-length AF3 summaries</div></div>
+      <div class="card stat-card"><div class="value">0</div><div class="label">Pending Next Round</div><div class="detail">current daemon inventory</div></div>
+      <div class="card stat-card"><div class="value">481</div><div class="label">Listed Accepted Rows</div><div class="detail">raw accepted.csv rows across listed campaigns</div></div>
+    </div>
+    
+    <div class="card" style="margin-top:16px;">
+      <h3>Active Filtering round_022</h3>
+      <p class="subtitle" style="margin-bottom:12px;">Current controller status: running; designs snapshotted: 1. Holo cache is 1/1 and holo AF3 summaries are 1/1. Completed holo iPTM >= 0.8 so far: 0/1.</p>
+      <div class="table-wrap" style="max-height:220px;"><table>
+        <thead><tr><th>Stage</th><th>Status</th><th>Observed</th><th>%</th></tr></thead>
+        <tbody><tr><td>holo_cache</td><td>completed</td><td>1/1</td><td>100.0</td></tr>
+<tr><td>holo_infer</td><td>completed</td><td>1/1</td><td>100.0</td></tr>
+<tr><td>apo_cache</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>apo_infer</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>filters</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>full_length_cache</td><td>pending</td><td>0/1</td><td>0.0</td></tr>
+<tr><td>full_length_infer</td><td>pending</td><td>0/1</td><td>0.0</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px;">
+      <div class="card">
+        <h3>Generation Campaigns</h3>
+        <div class="table-wrap" style="max-height:260px;"><table>
+          <thead><tr><th>Campaign</th><th>Job</th><th>State</th><th>Accepted</th><th>Metric Rows</th><th>Best iPTM</th><th>Best Design</th></tr></thead>
+          <tbody><tr><td>Broad C-lobe</td><td>13342680 / btk_cfl</td><td>TIMEOUT</td><td>25</td><td>854</td><td>0.8112</td><td>BTK_8FD9_patch1_clobe_flopt_4811893 binder4</td></tr>
+<tr><td>Broad patch3</td><td>13342681 / btk_p3fl</td><td>TIMEOUT</td><td>51</td><td>1403</td><td>0.8216</td><td>BTK_8FD9_patch3_ac_helix_flopt_8505141 binder6</td></tr>
+<tr><td>Compact C-lobe</td><td>13380949 / btk_ci12</td><td>TIMEOUT</td><td>59</td><td>1809</td><td>0.8372</td><td>BTK_8FD9_patch1_clobe_compact_ci125_9117997 binder2</td></tr>
+<tr><td>Compact patch3</td><td>13391257 / btk_ci05</td><td>COMPLETED</td><td>100</td><td>1436</td><td>0.8646</td><td>BTK_8FD9_patch3_ac_helix_compact_ci05_2243278 binder1</td></tr>
+<tr><td>FLS C-lobe dev-clean</td><td>13597852 / btk_flsv</td><td>COMPLETED</td><td>100</td><td>676</td><td>0.8328</td><td>BTK_8FD9_patch1_clobe_flsurv_devclean_9515866 binder1</td></tr>
+<tr><td>FLS C-lobe dev-clean rerun</td><td>13672108 / btk_fls2</td><td>COMPLETED</td><td>100</td><td>632</td><td>0.8203</td><td>BTK_8FD9_patch1_clobe_flsurv_devclean_6836511 binder1</td></tr>
+<tr><td>Compact patch3 rerun</td><td>13601560 / btk_p3r2</td><td>TIMEOUT</td><td>46</td><td>1419</td><td>0.8557</td><td>BTK_8FD9_patch3_ac_helix_compact_ci05_3812959 binder7</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Filtering round_021</h3>
+        <div class="table-wrap" style="max-height:260px;"><table>
+          <thead><tr><th>Stage</th><th>Status</th><th>Observed</th><th>%</th></tr></thead>
+          <tbody><tr><td>holo_cache</td><td>completed</td><td>145/145</td><td>100.0</td></tr>
+<tr><td>holo_infer</td><td>completed</td><td>145/145</td><td>100.0</td></tr>
+<tr><td>apo_cache</td><td>completed</td><td>37/37</td><td>100.0</td></tr>
+<tr><td>apo_infer</td><td>completed</td><td>37/37</td><td>100.0</td></tr>
+<tr><td>metrics</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>differential</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>filters</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>pyrosetta</td><td>completed</td><td>145/145</td><td>100.0</td></tr>
+<tr><td>boltz</td><td>completed</td><td>1/1</td><td>100.0</td></tr>
+<tr><td>mint_self</td><td>completed</td><td>1/1</td><td>100.0</td></tr>
+<tr><td>full_length_cache</td><td>completed</td><td>1/1</td><td>100.0</td></tr>
+<tr><td>full_length_infer</td><td>completed</td><td>1/1</td><td>100.0</td></tr>
+<tr><td>full_length_metrics</td><td>completed</td><td>0/0</td><td></td></tr>
+<tr><td>contact_consistency</td><td>completed</td><td>0/0</td><td></td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+<!-- LIVE_STATUS_END -->
+
+  <div class="section">
+    <div class="grid grid-4">
+      <div class="card stat-card"><div class="value">42</div><div class="label">Final Designs</div><div class="detail">Passed all 5 filter stages</div></div>
+      <div class="card stat-card"><div class="value">24</div><div class="label">Sequence Clusters</div><div class="detail">Diverse representatives</div></div>
+      <div class="card stat-card"><div class="value">0.78</div><div class="label">Median &Delta;iPTM</div><div class="detail">Range: 0.35 &ndash; 0.82</div></div>
+      <div class="card stat-card"><div class="value">0.839</div><div class="label">Median MINT Self</div><div class="detail">Range: 0.796 &ndash; 0.904</div></div>
+      <div class="card stat-card"><div class="value">34</div><div class="label">Strong Selective</div><div class="detail">High holo/apo selectivity</div></div>
+      <div class="card stat-card"><div class="value">42</div><div class="label">Pass Developability</div><div class="detail">No glyco/extra-Cys/charge</div></div>
+      <div class="card stat-card"><div class="value">32</div><div class="label">Boltz iPTM &gt; 0.5</div><div class="detail">Orthogonal validation</div></div>
+      <div class="card stat-card"><div class="value">36</div><div class="label">Hotspot Hits &ge; 4</div><div class="detail">Key BTK interface contacts</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2 style="color: var(--purple);">Full-Length BTK Validation (659 aa)</h2>
+    <p class="subtitle">AF3 predictions with full-length human BTK (UniProt Q06187). Holo is BTK+Nb+acalabrutinib; apo is BTK+Nb without ligand when the matching apo run is available.</p>
+    <div class="grid grid-4">
+      <div class="card stat-card"><div class="value" style="color:var(--purple);">7</div><div class="label">FL Holo A-B iPTM &ge; 0.5</div><div class="detail">2 ac_helix + 5 clobe</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--green);">0</div><div class="label">FL Apo Metrics</div><div class="detail">0 with A-B iPTM &ge; 0.5</div></div>
+      <div class="card stat-card"><div class="value" style="color:var(--red);">32</div><div class="label">ac_helix Occluded</div><div class="detail">Based on FL holo A-B iPTM</div></div>
+      <div class="card stat-card"><div class="value">42</div><div class="label">BTK-Ligand &ge; 0.9</div><div class="detail">Acalabrutinib binds in FL holo context</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="table" onclick="switchTab('table')">All Designs</div>
+    <div class="tab" data-tab="structure" onclick="switchTab('structure')">3D Structure Viewer</div>
+    <div class="tab" data-tab="clusters" onclick="switchTab('clusters')">Clusters</div>
+    <div class="tab" data-tab="hotspots" onclick="switchTab('hotspots')">Hotspot Analysis</div>
+    <div class="tab" data-tab="pipeline" onclick="switchTab('pipeline')">Pipeline Overview</div>
+  </div>
+
+  <!-- TABLE TAB -->
+  <div id="tab-table" class="tab-content active">
+    <div class="card">
+      <h2>Curated Dashboard Designs (51 total: legacy round_011 + corrected round_023)</h2>
+      <p class="subtitle">This table is the curated dashboard universe, not every raw accepted/generated BTK design. It contains 42 legacy round_011 final-filter rows plus 9 corrected round_023 rows.</p>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search design ID..." oninput="filterTable()">
+        <select id="filterPatch" onchange="filterTable()"><option value="">All Patches</option></select>
+        <select id="filterCluster" onchange="filterTable()"><option value="">All Clusters</option></select>
+        <label><input type="checkbox" id="filterRepsOnly" onchange="filterTable()"> Cluster reps only</label>
+        <label><input type="checkbox" id="filterStrongSel" onchange="filterTable()"> Strong selective only</label>
+        <span id="filterCount" style="color: var(--accent); font-size: 0.85rem;"></span>
+        <span style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+          <span id="selCnt" style="color:var(--green);font-weight:600;font-size:0.85rem;"></span>
+          <button id="dlFasta" class="copy-btn" onclick="downloadFasta()" style="display:none;background:var(--green);color:var(--bg);border-color:var(--green);">Download FASTA</button>
+          <button id="clrSel" class="copy-btn" onclick="clearSelection()" style="display:none;">Clear</button>
+        </span>
+      </div>
+      <div class="table-wrap" id="tableWrap"><table id="mainTable"><thead><tr id="tableHeader"></tr></thead><tbody id="tableBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- STRUCTURE TAB -->
+  <div id="tab-structure" class="tab-content">
+    <div class="card">
+      <h2>3D Structure Viewer &mdash; AF3 and PyRosetta Structures</h2>
+      <div class="filter-bar">
+        <button class="copy-btn" id="prevBtn" onclick="flipStructure(-1)" title="Previous (Left arrow)" style="font-weight:700;font-size:1rem;padding:4px 12px;">&larr;</button>
+        <select id="structureSelect" onchange="loadStructure(this.value)" style="flex:1;max-width:400px;"><option value="">Select a design...</option></select>
+        <button class="copy-btn" id="nextBtn" onclick="flipStructure(1)" title="Next (Right arrow)" style="font-weight:700;font-size:1rem;padding:4px 12px;">&rarr;</button>
+        <select id="colorScheme" onchange="recolorBoth()">
+          <option value="chain">Color by Chain</option>
+          <option value="plddt">Color by pLDDT</option>
+          <option value="ss">Color by Secondary Structure</option>
+        </select>
+        <button class="copy-btn" id="contactsBtn" onclick="toggleContacts()" style="background:var(--bg3);">Show Contacts</button>
+        <button class="copy-btn" id="labelsBtn" onclick="toggleStructureLabels()" style="background:var(--accent);color:var(--bg);">Hide Labels</button>
+        <button class="copy-btn" onclick="copySequence(this)">Copy Sequence</button>
+        <span id="flipIdx" style="color:var(--text2);font-size:0.8rem;"></span>
+      </div>
+      <div id="designInfo">
+        <div class="metrics-grid" id="designMetrics"></div>
+        <div id="seqDisplay" class="seq-display" style="display:none;"></div>
+      </div>
+      <div id="structureLoading" class="loading" style="display:none;">
+        <div class="spinner"></div><br>Loading structures...
+      </div>
+      <div class="viewer-toggle" id="viewModeToggle" style="margin-bottom:10px;display:none;">
+        <button class="active" data-mode="holo-fl" onclick="setViewMode('holo-fl')">Holo vs Full-Length</button>
+        <button data-mode="holo-apo" onclick="setViewMode('holo-apo')">Holo vs Apo</button>
+        <button data-mode="all" onclick="setViewMode('all')">All Three</button>
+        <button data-mode="all-relaxed" onclick="setViewMode('all-relaxed')">All + Relaxed</button>
+      </div>
+      <div class="viewer-side" id="viewerSide" style="display:none;grid-template-columns:1fr 1fr;">
+        <div class="viewer-panel" id="panelHolo" style="border-color: var(--green);">
+          <h3 style="color:var(--green);">Holo (Kinase Domain + Nanobody + Ligand)</h3>
+          <div class="viewer-box" id="viewerHolo"></div>
+        </div>
+        <div class="viewer-panel" id="panelApo" style="border-color: var(--orange);display:none;">
+          <h3 style="color:var(--orange);">Apo (BTK + Nanobody, no ligand)</h3>
+          <div class="viewer-box" id="viewerApo"></div>
+        </div>
+        <div class="viewer-panel" id="panelFL" style="border-color: var(--purple);">
+          <h3 style="color:var(--purple);">Full-Length BTK (659aa + Nanobody + Ligand)</h3>
+          <div class="viewer-box" id="viewerFL"></div>
+        </div>
+        <div class="viewer-panel" id="panelPyro" style="border-color: var(--pink);display:none;">
+          <h3 style="color:var(--pink);">PyRosetta Relaxed Holo</h3>
+          <div class="viewer-box" id="viewerPyro"></div>
+        </div>
+      </div>
+      <div class="legend" style="margin-top:12px;">
+        <div class="legend-item"><div class="legend-dot" style="background:#38bdf8;"></div>BTK Target</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4ade80;"></div>Nanobody</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#facc15;"></div>Ligand</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171;"></div>Hotspot Residues</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa;"></div>Full-Length BTK</div>
+      </div>
+      <p class="click-hint" style="margin-top:8px;">Click residue: sticks &rarr; label &rarr; clear &nbsp;|&nbsp; Arrow keys: flip designs &nbsp;|&nbsp; C key: toggle contacts</p>
+    </div>
+  </div>
+
+  <!-- CLUSTERS TAB -->
+  <div id="tab-clusters" class="tab-content">
+    <div class="card">
+      <h2>Sequence Clusters</h2>
+      <p class="subtitle">Click a cluster to view its representative in 3D</p>
+      <div class="grid grid-4" id="clusterGrid"></div>
+    </div>
+  </div>
+
+  <!-- HOTSPOTS TAB -->
+  <div id="tab-hotspots" class="tab-content">
+    <div class="card">
+      <h2>Hotspot Residue Analysis</h2>
+      <p class="subtitle">Contact frequency of BTK interface hotspot residues across the legacy round_011 final designs</p>
+      <div class="bar-chart" id="hotspotBars"></div>
+      <div style="height:30px;"></div>
+      <div class="hotspot-grid" id="hotspotGrid"></div>
+    </div>
+  </div>
+
+  <!-- PIPELINE TAB -->
+  <div id="tab-pipeline" class="tab-content">
+    <div class="card">
+      <h2>Filtering Pipeline Overview</h2>
+      <p class="subtitle">BTK ligand-selective nanobody filtering &mdash; Round 011</p>
+      <div id="pipelineStages"></div>
+      <div style="margin-top:24px;">
+        <h3>Patch Distribution</h3>
+        <div class="grid grid-2" style="margin-top:12px;">
+          <div class="card stat-card" style="border-left:4px solid var(--accent);"><div class="value">34</div><div class="label">patch3_ac_helix</div></div>
+          <div class="card stat-card" style="border-left:4px solid var(--orange);"><div class="value">8</div><div class="label">patch1_clobe</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const DATA = [{"design_id":"BTK_8FD9_patch3_ac_helix_9526409_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFSISDYDMAWFRQAPGKEREFLADVDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVKEHVDDQTNWYQFDFWGQGTLVTVSS","cluster_id":9,"cluster_size":1,"hotspot_hit_residues":"E94,R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.11,"delta_iptm":0.82,"mean_iptm_holo_3seed":0.9267,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.1267,"std_iptm_apo_3seed":0.0289,"mean_delta_iptm_3seed":0.8,"boltz_iptm":0.8415,"boltz_confidence_score":0.9175,"mint_self_score":0.8446,"dG_REU":-32.65,"iplDDT_10A":97.5339,"H3_avg_pLDDT":96.4619,"selectivity_ratio":8.4545,"hotspot_hit_count":5.0,"dSASA_A2":2005.5,"net_charge":-6.0,"plddt":95.0326,"holo_minus_apo_iptm":0.82,"holo_minus_apo_iplddt":27.4806,"ranking_score":0.9316,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder8","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFGSYEMAWFRQAPGKEREFLSDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDDETGWYYYNIWGQGTLVTVSS","cluster_id":0,"cluster_size":3,"hotspot_hit_residues":"E94,R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.94,"iptm_apo":0.13,"delta_iptm":0.81,"mean_iptm_holo_3seed":0.94,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1333,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.8067,"boltz_iptm":0.2465,"boltz_confidence_score":0.7911,"mint_self_score":0.8572,"dG_REU":-27.87,"iplDDT_10A":97.9195,"H3_avg_pLDDT":97.0706,"selectivity_ratio":7.2308,"hotspot_hit_count":5.0,"dSASA_A2":1869.3,"net_charge":-4.0,"plddt":95.4849,"holo_minus_apo_iptm":0.81,"holo_minus_apo_iplddt":25.27,"ranking_score":0.9408,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder7","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSSSEMAWFRQAPGKEREFLGDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDSETGWYQYNIWGQGTLVTVSS","cluster_id":2,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.12,"delta_iptm":0.81,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1233,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.8067,"boltz_iptm":0.7986,"boltz_confidence_score":0.9114,"mint_self_score":0.8268,"dG_REU":-26.79,"iplDDT_10A":97.1682,"H3_avg_pLDDT":95.19,"selectivity_ratio":7.75,"hotspot_hit_count":4.0,"dSASA_A2":1843.3,"net_charge":-3.0,"plddt":94.2217,"holo_minus_apo_iptm":0.81,"holo_minus_apo_iplddt":25.7779,"ranking_score":0.9331,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder0","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISGSWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVRMKHETETDWYYWDHWGQGTLVTVSS","cluster_id":6,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.12,"delta_iptm":0.81,"mean_iptm_holo_3seed":0.9267,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.7967,"boltz_iptm":0.4603,"boltz_confidence_score":0.8184,"mint_self_score":0.8786,"dG_REU":-41.6,"iplDDT_10A":97.661,"H3_avg_pLDDT":97.2125,"selectivity_ratio":7.75,"hotspot_hit_count":4.0,"dSASA_A2":1964.1,"net_charge":-3.0,"plddt":94.959,"holo_minus_apo_iptm":0.81,"holo_minus_apo_iplddt":27.4849,"ranking_score":0.93,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder0","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSSYEMAWFRQAPGKEREFLSDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKGDDETGWYYYNIWGQGTLVTVSS","cluster_id":5,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.12,"delta_iptm":0.81,"mean_iptm_holo_3seed":0.9333,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.8033,"boltz_iptm":0.2308,"boltz_confidence_score":0.7726,"mint_self_score":0.8539,"dG_REU":-30.44,"iplDDT_10A":97.66,"H3_avg_pLDDT":96.4625,"selectivity_ratio":7.75,"hotspot_hit_count":4.0,"dSASA_A2":1843.8,"net_charge":-4.0,"plddt":95.3535,"holo_minus_apo_iptm":0.81,"holo_minus_apo_iplddt":25.407,"ranking_score":0.9365,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder5","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFGSYEMAWFRQAPGKEREFLSDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKGDDETGWYYYNIWGQGTLVTVSS","cluster_id":0,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.94,"iptm_apo":0.14,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.9367,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.1367,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.8,"boltz_iptm":0.3511,"boltz_confidence_score":0.8053,"mint_self_score":0.857,"dG_REU":-28.06,"iplDDT_10A":97.6625,"H3_avg_pLDDT":96.4469,"selectivity_ratio":6.7143,"hotspot_hit_count":4.0,"dSASA_A2":1814.9,"net_charge":-4.0,"plddt":95.3898,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":24.9567,"ranking_score":0.9373,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSSWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVRMKHESETDWYYWDHWGQGTLVTVSS","cluster_id":7,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.13,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.0,"mean_delta_iptm_3seed":0.8,"boltz_iptm":0.6798,"boltz_confidence_score":0.8599,"mint_self_score":0.8642,"dG_REU":-40.96,"iplDDT_10A":97.6483,"H3_avg_pLDDT":97.1469,"selectivity_ratio":7.1538,"hotspot_hit_count":4.0,"dSASA_A2":1947.5,"net_charge":-3.0,"plddt":94.8892,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":24.7063,"ranking_score":0.9293,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFGSYEMAWFRQAPGKEREFLGDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDSETGWYQYNIWGQGTLVTVSS","cluster_id":3,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.13,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1233,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.8067,"boltz_iptm":0.3059,"boltz_confidence_score":0.7766,"mint_self_score":0.8093,"dG_REU":-24.28,"iplDDT_10A":96.5643,"H3_avg_pLDDT":94.1513,"selectivity_ratio":7.1538,"hotspot_hit_count":4.0,"dSASA_A2":1881.5,"net_charge":-3.0,"plddt":94.639,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":25.0707,"ranking_score":0.9337,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder9","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFGSYEMAWFRQAPGKEREFLGDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDDETGWYQYNIWGQGTLVTVSS","cluster_id":3,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.13,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1267,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.8033,"boltz_iptm":0.7714,"boltz_confidence_score":0.9092,"mint_self_score":0.8164,"dG_REU":-25.95,"iplDDT_10A":96.4839,"H3_avg_pLDDT":93.7794,"selectivity_ratio":7.1538,"hotspot_hit_count":4.0,"dSASA_A2":1877.3,"net_charge":-4.0,"plddt":94.605,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":22.9654,"ranking_score":0.9337,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFGSYEMAWFRQAPGKEREFLGDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDDETGWYYYNIWGQGTLVTVSS","cluster_id":0,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.13,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1267,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.8033,"boltz_iptm":0.5626,"boltz_confidence_score":0.8636,"mint_self_score":0.8167,"dG_REU":-25.26,"iplDDT_10A":97.4707,"H3_avg_pLDDT":96.255,"selectivity_ratio":7.1538,"hotspot_hit_count":4.0,"dSASA_A2":1867.9,"net_charge":-4.0,"plddt":95.2113,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":24.9273,"ranking_score":0.936,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSSSEMAWFRQAPGKEREFLGDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDSETGYYQYNIWGQGTLVTVSS","cluster_id":2,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.13,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.8,"boltz_iptm":0.5933,"boltz_confidence_score":0.8464,"mint_self_score":0.8314,"dG_REU":-29.42,"iplDDT_10A":97.0824,"H3_avg_pLDDT":95.0125,"selectivity_ratio":7.1538,"hotspot_hit_count":4.0,"dSASA_A2":1865.9,"net_charge":-3.0,"plddt":94.2882,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":24.3401,"ranking_score":0.9336,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9181205_binder5","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDLTDYDMAWFRQAPGKEREFLADVDPNSYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMYHEEETQYYHYNFWGQGTLVTVSS","cluster_id":4,"cluster_size":1,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.13,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.8267,"std_iptm_holo_3seed":0.0961,"mean_iptm_apo_3seed":0.1333,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.6933,"boltz_iptm":0.8131,"boltz_confidence_score":0.9037,"mint_self_score":0.8446,"dG_REU":-20.86,"iplDDT_10A":97.6605,"H3_avg_pLDDT":96.6006,"selectivity_ratio":7.1538,"hotspot_hit_count":4.0,"dSASA_A2":1913.0,"net_charge":-6.0,"plddt":94.5107,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":24.003,"ranking_score":0.9324,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder5","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSSWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKHESETDWYYWNHWGQGTLVTVSS","cluster_id":11,"cluster_size":1,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.92,"iptm_apo":0.12,"delta_iptm":0.8,"mean_iptm_holo_3seed":0.92,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1367,"std_iptm_apo_3seed":0.0153,"mean_delta_iptm_3seed":0.7833,"boltz_iptm":0.4003,"boltz_confidence_score":0.7991,"mint_self_score":0.8552,"dG_REU":-42.31,"iplDDT_10A":97.5888,"H3_avg_pLDDT":97.2725,"selectivity_ratio":7.6667,"hotspot_hit_count":4.0,"dSASA_A2":1988.9,"net_charge":-2.0,"plddt":94.8795,"holo_minus_apo_iptm":0.8,"holo_minus_apo_iplddt":29.7525,"ranking_score":0.9271,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder4","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFGSSEMAWFRQAPGKEREFLGDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKSDSETGWYQYNIWGQGTLVTVSS","cluster_id":2,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.14,"delta_iptm":0.79,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.8,"boltz_iptm":0.706,"boltz_confidence_score":0.8889,"mint_self_score":0.8261,"dG_REU":-26.1,"iplDDT_10A":96.9948,"H3_avg_pLDDT":94.9188,"selectivity_ratio":6.6429,"hotspot_hit_count":4.0,"dSASA_A2":1862.0,"net_charge":-3.0,"plddt":94.5375,"holo_minus_apo_iptm":0.79,"holo_minus_apo_iplddt":24.7864,"ranking_score":0.935,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder7","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKHDSETDWYYWNHWGQGTLVTVSS","cluster_id":12,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.91,"iptm_apo":0.12,"delta_iptm":0.79,"mean_iptm_holo_3seed":0.9167,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.12,"std_iptm_apo_3seed":0.0,"mean_delta_iptm_3seed":0.7967,"boltz_iptm":0.3073,"boltz_confidence_score":0.7836,"mint_self_score":0.8399,"dG_REU":-30.75,"iplDDT_10A":97.026,"H3_avg_pLDDT":96.5238,"selectivity_ratio":7.5833,"hotspot_hit_count":4.0,"dSASA_A2":2005.9,"net_charge":-2.0,"plddt":94.5798,"holo_minus_apo_iptm":0.79,"holo_minus_apo_iplddt":23.6851,"ranking_score":0.9153,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_1927450_binder3","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSSYEMAWFRQAPGKEREFLSDIDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKGDDETGWYYYDIWGQGTLVTVSS","cluster_id":5,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.15,"delta_iptm":0.78,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1467,"std_iptm_apo_3seed":0.0153,"mean_delta_iptm_3seed":0.7833,"boltz_iptm":0.6445,"boltz_confidence_score":0.8827,"mint_self_score":0.8527,"dG_REU":-28.12,"iplDDT_10A":97.6223,"H3_avg_pLDDT":96.6231,"selectivity_ratio":6.2,"hotspot_hit_count":4.0,"dSASA_A2":1840.5,"net_charge":-5.0,"plddt":95.4703,"holo_minus_apo_iptm":0.78,"holo_minus_apo_iplddt":24.4364,"ranking_score":0.934,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9181205_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDLSDYDMAWFRQAPGKEREFLADVDPNSYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMTHEEETQWYHYNFWGQGTLVTVSS","cluster_id":1,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.15,"delta_iptm":0.78,"mean_iptm_holo_3seed":0.84,"std_iptm_holo_3seed":0.0781,"mean_iptm_apo_3seed":0.21,"std_iptm_apo_3seed":0.1308,"mean_delta_iptm_3seed":0.63,"boltz_iptm":0.9125,"boltz_confidence_score":0.9212,"mint_self_score":0.831,"dG_REU":-7.02,"iplDDT_10A":97.6823,"H3_avg_pLDDT":96.7475,"selectivity_ratio":6.2,"hotspot_hit_count":4.0,"dSASA_A2":1932.8,"net_charge":-6.0,"plddt":95.013,"holo_minus_apo_iptm":0.78,"holo_minus_apo_iplddt":23.4299,"ranking_score":0.936,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSSWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKHESETDWYYWDHWGQGTLVTVSS","cluster_id":7,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.92,"iptm_apo":0.14,"delta_iptm":0.78,"mean_iptm_holo_3seed":0.92,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.79,"boltz_iptm":0.6609,"boltz_confidence_score":0.8631,"mint_self_score":0.854,"dG_REU":-40.55,"iplDDT_10A":97.3871,"H3_avg_pLDDT":96.4213,"selectivity_ratio":6.5714,"hotspot_hit_count":4.0,"dSASA_A2":1959.7,"net_charge":-3.0,"plddt":94.4081,"holo_minus_apo_iptm":0.78,"holo_minus_apo_iplddt":24.9174,"ranking_score":0.9256,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9181205_binder4","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDLSDYDMAWFRQAPGKEREFLADVDPNSYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMTHEEETQWYYYNHWGQGTLVTVSS","cluster_id":10,"cluster_size":1,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.92,"iptm_apo":0.14,"delta_iptm":0.78,"mean_iptm_holo_3seed":0.8867,"std_iptm_holo_3seed":0.0577,"mean_iptm_apo_3seed":0.1333,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.7533,"boltz_iptm":0.8136,"boltz_confidence_score":0.9114,"mint_self_score":0.8259,"dG_REU":-25.16,"iplDDT_10A":96.9696,"H3_avg_pLDDT":95.8656,"selectivity_ratio":6.5714,"hotspot_hit_count":4.0,"dSASA_A2":1981.8,"net_charge":-6.0,"plddt":94.5374,"holo_minus_apo_iptm":0.78,"holo_minus_apo_iplddt":22.7069,"ranking_score":0.9231,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder4","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKHDSETDWYYWDHWGQGTLVTVSS","cluster_id":12,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.91,"iptm_apo":0.13,"delta_iptm":0.78,"mean_iptm_holo_3seed":0.91,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.1267,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.7833,"boltz_iptm":0.6455,"boltz_confidence_score":0.8511,"mint_self_score":0.8368,"dG_REU":-38.86,"iplDDT_10A":97.246,"H3_avg_pLDDT":97.1744,"selectivity_ratio":7.0,"hotspot_hit_count":4.0,"dSASA_A2":2018.7,"net_charge":-3.0,"plddt":94.7495,"holo_minus_apo_iptm":0.78,"holo_minus_apo_iplddt":23.3319,"ranking_score":0.9189,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder3","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMKHESETDWYYWDHWGQGTLVTVSS","cluster_id":12,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.91,"iptm_apo":0.13,"delta_iptm":0.78,"mean_iptm_holo_3seed":0.91,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.13,"std_iptm_apo_3seed":0.0,"mean_delta_iptm_3seed":0.78,"boltz_iptm":0.2717,"boltz_confidence_score":0.7773,"mint_self_score":0.836,"dG_REU":-36.83,"iplDDT_10A":96.7947,"H3_avg_pLDDT":95.9738,"selectivity_ratio":7.0,"hotspot_hit_count":4.0,"dSASA_A2":1969.7,"net_charge":-3.0,"plddt":94.0457,"holo_minus_apo_iptm":0.78,"holo_minus_apo_iplddt":23.8049,"ranking_score":0.9155,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9181205_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDLSDYDMAWFRQAPGKEREFLADVDPNSYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMYHEEETQWYHYNFWGQGTLVTVSS","cluster_id":1,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.16,"delta_iptm":0.77,"mean_iptm_holo_3seed":0.93,"std_iptm_holo_3seed":0.0,"mean_iptm_apo_3seed":0.17,"std_iptm_apo_3seed":0.0361,"mean_delta_iptm_3seed":0.76,"boltz_iptm":0.8855,"boltz_confidence_score":0.9123,"mint_self_score":0.8337,"dG_REU":-28.89,"iplDDT_10A":97.4804,"H3_avg_pLDDT":95.845,"selectivity_ratio":5.8125,"hotspot_hit_count":4.0,"dSASA_A2":2034.5,"net_charge":-6.0,"plddt":94.376,"holo_minus_apo_iptm":0.77,"holo_minus_apo_iplddt":23.4512,"ranking_score":0.9358,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9526409_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFSISDHDMAWFRQAPGKEREFLADVDGNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVKDHVDDQTNWYQFKFWGQGTLVTVSS","cluster_id":8,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.16,"delta_iptm":0.77,"mean_iptm_holo_3seed":0.9133,"std_iptm_holo_3seed":0.0208,"mean_iptm_apo_3seed":0.1433,"std_iptm_apo_3seed":0.0208,"mean_delta_iptm_3seed":0.77,"boltz_iptm":0.6348,"boltz_confidence_score":0.8581,"mint_self_score":0.8379,"dG_REU":-32.04,"iplDDT_10A":97.1271,"H3_avg_pLDDT":96.4556,"selectivity_ratio":5.8125,"hotspot_hit_count":4.0,"dSASA_A2":2014.4,"net_charge":-4.0,"plddt":94.6694,"holo_minus_apo_iptm":0.77,"holo_minus_apo_iplddt":28.7141,"ranking_score":0.932,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9526409_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFSISDHDMAWFRQAPGKEREFLADVDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVKDHVDDQTNWYQFKFWGQGTLVTVSS","cluster_id":8,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.17,"delta_iptm":0.76,"mean_iptm_holo_3seed":0.9233,"std_iptm_holo_3seed":0.0115,"mean_iptm_apo_3seed":0.42,"std_iptm_apo_3seed":0.4073,"mean_delta_iptm_3seed":0.5033,"boltz_iptm":0.8054,"boltz_confidence_score":0.907,"mint_self_score":0.8188,"dG_REU":-26.75,"iplDDT_10A":97.7331,"H3_avg_pLDDT":96.7606,"selectivity_ratio":5.4706,"hotspot_hit_count":4.0,"dSASA_A2":1998.4,"net_charge":-4.0,"plddt":95.2125,"holo_minus_apo_iptm":0.76,"holo_minus_apo_iplddt":28.4731,"ranking_score":0.9336,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8077961_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISGSWMAWFRQAPGKEREFLTDIDPRSWTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVRMKHESETDWYYWDHWGQGTLVTVSS","cluster_id":6,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.93,"iptm_apo":0.17,"delta_iptm":0.76,"mean_iptm_holo_3seed":0.9267,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.1467,"std_iptm_apo_3seed":0.0208,"mean_delta_iptm_3seed":0.78,"boltz_iptm":0.5331,"boltz_confidence_score":0.8278,"mint_self_score":0.8799,"dG_REU":-41.7,"iplDDT_10A":97.6905,"H3_avg_pLDDT":97.2419,"selectivity_ratio":5.4706,"hotspot_hit_count":4.0,"dSASA_A2":1976.8,"net_charge":-3.0,"plddt":95.024,"holo_minus_apo_iptm":0.76,"holo_minus_apo_iplddt":22.4373,"ranking_score":0.9295,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9526409_binder7","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSDYDMAWFRQAPGKEREFLGDVDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVKEHVDDETNWYQYDFWGQGTLVTVSS","cluster_id":18,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.85,"iptm_apo":0.1,"delta_iptm":0.75,"mean_iptm_holo_3seed":0.82,"std_iptm_holo_3seed":0.03,"mean_iptm_apo_3seed":0.1067,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.7133,"boltz_iptm":0.8427,"boltz_confidence_score":0.9163,"mint_self_score":0.7956,"dG_REU":-16.94,"iplDDT_10A":94.2656,"H3_avg_pLDDT":92.3337,"selectivity_ratio":8.5,"hotspot_hit_count":4.0,"dSASA_A2":1979.1,"net_charge":-8.0,"plddt":92.7303,"holo_minus_apo_iptm":0.75,"holo_minus_apo_iplddt":20.7073,"ranking_score":0.8628,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_5617637_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFTDYDMSWFRQAPGKEREFLAWIRTDGDEYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCLREYQYHDGYYYYVDVWGQGTLVTVSS","cluster_id":13,"cluster_size":1,"hotspot_hit_residues":"L89,N90,E94,R96,H97","patch":"ac_helix","iptm_holo":0.9,"iptm_apo":0.16,"delta_iptm":0.74,"mean_iptm_holo_3seed":0.7533,"std_iptm_holo_3seed":0.1274,"mean_iptm_apo_3seed":0.3067,"std_iptm_apo_3seed":0.254,"mean_delta_iptm_3seed":0.4467,"boltz_iptm":0.3727,"boltz_confidence_score":0.7977,"mint_self_score":0.8318,"dG_REU":-8.12,"iplDDT_10A":95.3088,"H3_avg_pLDDT":95.385,"selectivity_ratio":5.625,"hotspot_hit_count":5.0,"dSASA_A2":1629.7,"net_charge":-6.0,"plddt":93.3751,"holo_minus_apo_iptm":0.74,"holo_minus_apo_iplddt":25.7832,"ranking_score":0.9032,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_8202816_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISGYWMDWFRQAPGKEREFLAYISVSGSEDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWTAHSSSGRYGFDIWGQGTLVTVSS","cluster_id":17,"cluster_size":3,"hotspot_hit_residues":"L14,G15,N90,Y91,E94,H97","patch":"clobe","iptm_holo":0.86,"iptm_apo":0.15,"delta_iptm":0.71,"mean_iptm_holo_3seed":0.85,"std_iptm_holo_3seed":0.01,"mean_iptm_apo_3seed":0.16,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.69,"boltz_iptm":0.5584,"boltz_confidence_score":0.8204,"mint_self_score":0.8134,"dG_REU":1.17,"iplDDT_10A":92.8402,"H3_avg_pLDDT":89.6612,"selectivity_ratio":5.7333,"hotspot_hit_count":6.0,"dSASA_A2":2012.8,"net_charge":-2.0,"plddt":92.346,"holo_minus_apo_iptm":0.71,"holo_minus_apo_iplddt":20.5004,"ranking_score":0.8649,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9526409_binder8","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSDYDMAWFRQAPGKEREFLADVDPNGYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVKEHVDDETNWYQYDFWGQGTLVTVSS","cluster_id":18,"cluster_size":2,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.82,"iptm_apo":0.12,"delta_iptm":0.7,"mean_iptm_holo_3seed":0.72,"std_iptm_holo_3seed":0.0866,"mean_iptm_apo_3seed":0.11,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.61,"boltz_iptm":0.7832,"boltz_confidence_score":0.9014,"mint_self_score":0.8222,"dG_REU":-31.63,"iplDDT_10A":93.2605,"H3_avg_pLDDT":89.9375,"selectivity_ratio":6.8333,"hotspot_hit_count":4.0,"dSASA_A2":1922.1,"net_charge":-8.0,"plddt":92.1601,"holo_minus_apo_iptm":0.7,"holo_minus_apo_iplddt":20.1618,"ranking_score":0.8346,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_8829653_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGYDIGSYDMSWFRQAPGKEREFLAWIDTYDFEWNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCAREPDYSVNGYTYYDVWGQGTLVTVSS","cluster_id":14,"cluster_size":1,"hotspot_hit_residues":"R96,F99,H226","patch":"ac_helix","iptm_holo":0.9,"iptm_apo":0.21,"delta_iptm":0.69,"mean_iptm_holo_3seed":0.8967,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.2,"std_iptm_apo_3seed":0.01,"mean_delta_iptm_3seed":0.6967,"boltz_iptm":0.8598,"boltz_confidence_score":0.9097,"mint_self_score":0.9042,"dG_REU":-31.56,"iplDDT_10A":94.2862,"H3_avg_pLDDT":92.3344,"selectivity_ratio":4.2857,"hotspot_hit_count":3.0,"dSASA_A2":1855.2,"net_charge":-6.0,"plddt":92.4595,"holo_minus_apo_iptm":0.69,"holo_minus_apo_iplddt":21.7484,"ranking_score":0.9059,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_3500658_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSSWMNWFRQAPGKEREFLALIYSDGETDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMAQDHENGWYWIDKWGQGTLVTVSS","cluster_id":19,"cluster_size":3,"hotspot_hit_residues":"E94,R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.8,"iptm_apo":0.13,"delta_iptm":0.67,"mean_iptm_holo_3seed":0.7933,"std_iptm_holo_3seed":0.0115,"mean_iptm_apo_3seed":0.1567,"std_iptm_apo_3seed":0.0462,"mean_delta_iptm_3seed":0.6367,"boltz_iptm":0.6051,"boltz_confidence_score":0.8304,"mint_self_score":0.854,"dG_REU":-43.32,"iplDDT_10A":91.403,"H3_avg_pLDDT":88.0556,"selectivity_ratio":6.1538,"hotspot_hit_count":5.0,"dSASA_A2":1739.4,"net_charge":-4.0,"plddt":91.434,"holo_minus_apo_iptm":0.67,"holo_minus_apo_iplddt":16.9658,"ranking_score":0.8075,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_8202816_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISGYWMDWFRQAPGKEREFLAYISVSGSEDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWTAHSTSGRYGFDIWGQGTLVTVSS","cluster_id":17,"cluster_size":3,"hotspot_hit_residues":"L14,G15,N90,Y91,E94,H97","patch":"clobe","iptm_holo":0.86,"iptm_apo":0.2,"delta_iptm":0.66,"mean_iptm_holo_3seed":0.85,"std_iptm_holo_3seed":0.01,"mean_iptm_apo_3seed":0.1833,"std_iptm_apo_3seed":0.0153,"mean_delta_iptm_3seed":0.6667,"boltz_iptm":0.842,"boltz_confidence_score":0.9008,"mint_self_score":0.8177,"dG_REU":5.9,"iplDDT_10A":92.6313,"H3_avg_pLDDT":89.1644,"selectivity_ratio":4.3,"hotspot_hit_count":6.0,"dSASA_A2":2045.1,"net_charge":-2.0,"plddt":92.2051,"holo_minus_apo_iptm":0.66,"holo_minus_apo_iplddt":19.739,"ranking_score":0.8647,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_9181205_binder7","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGYDLSDYDMAWFRQAPGKEREFLADVDPNSYTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMTHEEETQWYYYNFWGQGTLVTVSS","cluster_id":20,"cluster_size":1,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.79,"iptm_apo":0.13,"delta_iptm":0.66,"mean_iptm_holo_3seed":0.84,"std_iptm_holo_3seed":0.07,"mean_iptm_apo_3seed":0.2233,"std_iptm_apo_3seed":0.1704,"mean_delta_iptm_3seed":0.6167,"boltz_iptm":0.8398,"boltz_confidence_score":0.9229,"mint_self_score":0.8623,"dG_REU":-1.62,"iplDDT_10A":90.6882,"H3_avg_pLDDT":87.8756,"selectivity_ratio":6.0769,"hotspot_hit_count":4.0,"dSASA_A2":1883.4,"net_charge":-6.0,"plddt":90.146,"holo_minus_apo_iptm":0.66,"holo_minus_apo_iplddt":16.9023,"ranking_score":0.807,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_8202816_binder0","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISGYWMDWFRQAPGKEREFLAYISVSGSEDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWTAHSGSGRYGFDIWGQGTLVTVSS","cluster_id":17,"cluster_size":3,"hotspot_hit_residues":"L14,G15,N90,Y91,E94,H97","patch":"clobe","iptm_holo":0.84,"iptm_apo":0.2,"delta_iptm":0.64,"mean_iptm_holo_3seed":0.8367,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.1967,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.64,"boltz_iptm":0.3474,"boltz_confidence_score":0.7771,"mint_self_score":0.8118,"dG_REU":1.95,"iplDDT_10A":90.0733,"H3_avg_pLDDT":82.5962,"selectivity_ratio":4.2,"hotspot_hit_count":6.0,"dSASA_A2":2061.0,"net_charge":-2.0,"plddt":91.1096,"holo_minus_apo_iptm":0.64,"holo_minus_apo_iplddt":17.4348,"ranking_score":0.8504,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_3500658_binder7","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYWMNWFRQAPGKEREFLALIYSDGETDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMAQDHENGWYWIDKWGQGTLVTVSS","cluster_id":19,"cluster_size":3,"hotspot_hit_residues":"E94,R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.78,"iptm_apo":0.15,"delta_iptm":0.63,"mean_iptm_holo_3seed":0.78,"std_iptm_holo_3seed":0.02,"mean_iptm_apo_3seed":0.1467,"std_iptm_apo_3seed":0.0058,"mean_delta_iptm_3seed":0.6333,"boltz_iptm":0.5559,"boltz_confidence_score":0.8222,"mint_self_score":0.8553,"dG_REU":-40.23,"iplDDT_10A":91.0564,"H3_avg_pLDDT":87.5888,"selectivity_ratio":5.2,"hotspot_hit_count":5.0,"dSASA_A2":1721.8,"net_charge":-4.0,"plddt":91.1471,"holo_minus_apo_iptm":0.63,"holo_minus_apo_iplddt":18.2337,"ranking_score":0.7956,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_6251264_binder5","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDFSSSDMSWFRQAPGKEREFLAWIWSDGDTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARFSYDESTGWYTHDHWGQGTLVTVSS","cluster_id":22,"cluster_size":1,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.79,"iptm_apo":0.19,"delta_iptm":0.6,"mean_iptm_holo_3seed":0.73,"std_iptm_holo_3seed":0.0557,"mean_iptm_apo_3seed":0.15,"std_iptm_apo_3seed":0.0346,"mean_delta_iptm_3seed":0.58,"boltz_iptm":0.5457,"boltz_confidence_score":0.8387,"mint_self_score":0.8204,"dG_REU":-21.93,"iplDDT_10A":90.508,"H3_avg_pLDDT":85.4225,"selectivity_ratio":4.1579,"hotspot_hit_count":4.0,"dSASA_A2":1687.6,"net_charge":-6.0,"plddt":91.0331,"holo_minus_apo_iptm":0.6,"holo_minus_apo_iplddt":14.5601,"ranking_score":0.8,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_7681861_binder3","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSNIMSWFRQAPGKEREFLAYIFPTGSEDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWRASREGSGGTFDLWGQGTLVTVSS","cluster_id":16,"cluster_size":2,"hotspot_hit_residues":"T161,K179","patch":"clobe","iptm_holo":0.83,"iptm_apo":0.29,"delta_iptm":0.54,"mean_iptm_holo_3seed":0.8233,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.5167,"std_iptm_apo_3seed":0.212,"mean_delta_iptm_3seed":0.3067,"boltz_iptm":0.8286,"boltz_confidence_score":0.9138,"mint_self_score":0.8427,"dG_REU":40.75,"iplDDT_10A":91.5511,"H3_avg_pLDDT":84.7119,"selectivity_ratio":2.8621,"hotspot_hit_count":2.0,"dSASA_A2":1850.4,"net_charge":-1.0,"plddt":92.4257,"holo_minus_apo_iptm":0.54,"holo_minus_apo_iplddt":14.6062,"ranking_score":0.8442,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch3_ac_helix_3500658_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSSWMNWFRQAPGKEREFLALIYSDGDTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARMAQDHENGWYWIDKWGQGTLVTVSS","cluster_id":19,"cluster_size":3,"hotspot_hit_residues":"R96,H97,F99,H226","patch":"ac_helix","iptm_holo":0.79,"iptm_apo":0.29,"delta_iptm":0.5,"mean_iptm_holo_3seed":0.7933,"std_iptm_holo_3seed":0.0153,"mean_iptm_apo_3seed":0.2133,"std_iptm_apo_3seed":0.0751,"mean_delta_iptm_3seed":0.58,"boltz_iptm":0.6219,"boltz_confidence_score":0.8379,"mint_self_score":0.8583,"dG_REU":-41.21,"iplDDT_10A":91.302,"H3_avg_pLDDT":88.0588,"selectivity_ratio":2.7241,"hotspot_hit_count":4.0,"dSASA_A2":1751.5,"net_charge":-4.0,"plddt":91.4391,"holo_minus_apo_iptm":0.5,"holo_minus_apo_iplddt":12.1648,"ranking_score":0.8044,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_1664236_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYWMSWFRQAPGKEREFLAVIYLSGYTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCGRWVVHSGGGGFEVDIWGQGTLVTVSS","cluster_id":21,"cluster_size":1,"hotspot_hit_residues":"T161,K179","patch":"clobe","iptm_holo":0.79,"iptm_apo":0.35,"delta_iptm":0.44,"mean_iptm_holo_3seed":0.71,"std_iptm_holo_3seed":0.0781,"mean_iptm_apo_3seed":0.25,"std_iptm_apo_3seed":0.0889,"mean_delta_iptm_3seed":0.46,"boltz_iptm":0.6967,"boltz_confidence_score":0.8735,"mint_self_score":0.8513,"dG_REU":-1.17,"iplDDT_10A":90.7241,"H3_avg_pLDDT":87.6825,"selectivity_ratio":2.2571,"hotspot_hit_count":2.0,"dSASA_A2":1868.5,"net_charge":-2.0,"plddt":92.758,"holo_minus_apo_iptm":0.44,"holo_minus_apo_iplddt":17.8359,"ranking_score":0.8095,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_9774831_binder3","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDMSSYYMAWFRQAPGKEREFLAVIYISGSTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCVRMKANKEGGGFVYDVWGQGTLVTVSS","cluster_id":23,"cluster_size":1,"hotspot_hit_residues":"T161,K179","patch":"clobe","iptm_holo":0.79,"iptm_apo":0.38,"delta_iptm":0.41,"mean_iptm_holo_3seed":0.7867,"std_iptm_holo_3seed":0.0058,"mean_iptm_apo_3seed":0.42,"std_iptm_apo_3seed":0.0721,"mean_delta_iptm_3seed":0.3667,"boltz_iptm":0.7357,"boltz_confidence_score":0.9004,"mint_self_score":0.8668,"dG_REU":11.05,"iplDDT_10A":91.7379,"H3_avg_pLDDT":87.97,"selectivity_ratio":2.0789,"hotspot_hit_count":2.0,"dSASA_A2":1838.0,"net_charge":0.0,"plddt":92.3938,"holo_minus_apo_iptm":0.41,"holo_minus_apo_iplddt":9.4512,"ranking_score":0.8019,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_7681861_binder2","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSNIMSWFRQAPGKEREFLAYIFPTGSEDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWRASRGGSGGTFDLWGQGTLVTVSS","cluster_id":16,"cluster_size":2,"hotspot_hit_residues":"T161,K179","patch":"clobe","iptm_holo":0.87,"iptm_apo":0.47,"delta_iptm":0.4,"mean_iptm_holo_3seed":0.85,"std_iptm_holo_3seed":0.0265,"mean_iptm_apo_3seed":0.5167,"std_iptm_apo_3seed":0.0569,"mean_delta_iptm_3seed":0.3333,"boltz_iptm":0.7831,"boltz_confidence_score":0.8992,"mint_self_score":0.8385,"dG_REU":-16.73,"iplDDT_10A":92.9648,"H3_avg_pLDDT":86.8144,"selectivity_ratio":1.8511,"hotspot_hit_count":2.0,"dSASA_A2":1835.9,"net_charge":0.0,"plddt":93.4261,"holo_minus_apo_iptm":0.4,"holo_minus_apo_iplddt":13.0266,"ranking_score":0.8824,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":true,"is_cluster_rep":false,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_patch1_clobe_7681861_binder0","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGYDISSNIMSWFRQAPGKEREFLAYIFPTGNEDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWRASRESSGGTFDLWGQGTLVTVSS","cluster_id":15,"cluster_size":1,"hotspot_hit_residues":"T161,K179","patch":"clobe","iptm_holo":0.87,"iptm_apo":0.52,"delta_iptm":0.35,"mean_iptm_holo_3seed":0.8633,"std_iptm_holo_3seed":0.0306,"mean_iptm_apo_3seed":0.56,"std_iptm_apo_3seed":0.0346,"mean_delta_iptm_3seed":0.3033,"boltz_iptm":0.7388,"boltz_confidence_score":0.8987,"mint_self_score":0.8546,"dG_REU":-6.29,"iplDDT_10A":93.1577,"H3_avg_pLDDT":89.2062,"selectivity_ratio":1.6731,"hotspot_hit_count":2.0,"dSASA_A2":1943.9,"net_charge":-1.0,"plddt":92.5674,"holo_minus_apo_iptm":0.35,"holo_minus_apo_iplddt":11.5647,"ranking_score":0.8797,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":true,"is_cluster_rep":true,"developability_pass":true,"source_round":"round_011","recommendation":"Legacy final"},{"design_id":"BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder0","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDIGDEAMSWFRQAPGKEREFLAKIWTRGTTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARYSPGPTGYTLEYNYWGQGTLVTVSS","source_round":"round_023","recommendation":"Send-forward","cluster_id":23003,"cluster_size":2,"hotspot_hit_residues":"E50,V54","hotspot_hit_positions":"50,54","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"n_lobe_overlap","iptm_holo":0.88,"iptm_apo":0.5,"delta_iptm":0.38,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":0.8282111287117004,"boltz_confidence_score":null,"mint_self_score":0.8601154685020447,"dG_REU":-13.85,"iplDDT_10A":97.3125925925926,"H3_avg_pLDDT":97.045625,"selectivity_ratio":1.76,"hotspot_hit_count":2.0,"dSASA_A2":1287.9,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.38,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.9,"fl_holo_ab_iptm":0.88,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":0.020000000000000018,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.471,"fl_kd_contact_jaccard":0.211,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDIGDEAMSWFRQAPGKEREFLAKIWTRGTTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARYSPGPTGYTLTYNYWGQGTLVTVSS","source_round":"round_023","recommendation":"Send-forward","cluster_id":23003,"cluster_size":2,"hotspot_hit_residues":"E50,V54","hotspot_hit_positions":"50,54","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"n_lobe_overlap","iptm_holo":0.89,"iptm_apo":0.54,"delta_iptm":0.35,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":0.8166549205780029,"boltz_confidence_score":null,"mint_self_score":0.8649517297744751,"dG_REU":-14.28,"iplDDT_10A":97.45851851851852,"H3_avg_pLDDT":97.32875,"selectivity_ratio":1.6481481481481481,"hotspot_hit_count":2.0,"dSASA_A2":1306.6,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.35,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.86,"fl_holo_ab_iptm":0.84,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.030000000000000027,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.529,"fl_kd_contact_jaccard":0.2,"pass_ligand_selective":true,"strong_ligand_selective":true,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder3","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISDYAMSWFRQAPGKEREFLAKIWTRGSTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARYSPGPTGYTLEYNYWGQGTLVTVSS","source_round":"round_023","recommendation":"Backup: contact mismatch","cluster_id":23002,"cluster_size":1,"hotspot_hit_residues":"E50,V54","hotspot_hit_positions":"50,54","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"n_lobe_overlap","iptm_holo":0.89,"iptm_apo":0.49,"delta_iptm":0.4,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":0.7317731976509094,"boltz_confidence_score":null,"mint_self_score":0.8648841381072998,"dG_REU":-12.91,"iplDDT_10A":97.4674074074074,"H3_avg_pLDDT":97.3875,"selectivity_ratio":1.816326530612245,"hotspot_hit_count":2.0,"dSASA_A2":1246.8,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.4,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.88,"fl_holo_ab_iptm":0.86,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.010000000000000009,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":false,"fl_kd_contact_recall":0.5,"fl_kd_contact_jaccard":0.167,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_nlobe_overlap_ci05_9172753_binder7","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGYDFSSYSMSWFRQAPGKEREFLARIYPSGNTNNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARRYANSKTYSLEYDYWGQGTLVTVSS","source_round":"round_023","recommendation":"Near miss","cluster_id":23005,"cluster_size":1,"hotspot_hit_residues":"E50,V54","hotspot_hit_positions":"50,54","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"n_lobe_overlap","iptm_holo":0.83,"iptm_apo":0.51,"delta_iptm":0.3199999999999999,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":0.4973852932453155,"boltz_confidence_score":null,"mint_self_score":0.8538402915000916,"dG_REU":-12.8,"iplDDT_10A":95.10571428571428,"H3_avg_pLDDT":94.135625,"selectivity_ratio":1.6274509803921569,"hotspot_hit_count":2.0,"dSASA_A2":1092.8,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.3199999999999999,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.78,"fl_holo_ab_iptm":0.74,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.04999999999999993,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.467,"fl_kd_contact_jaccard":0.175,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_alphac_overlap_ci05_5253849_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFTISGYWLAWFRQAPGKEREFLVEIYTDGNTYNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARDDDDTGGTYETYKYWGQGTLVTVSS","source_round":"round_023","recommendation":"KD-only selective","cluster_id":23001,"cluster_size":1,"hotspot_hit_residues":"N90,R96,K201,P223,R224","hotspot_hit_positions":"90,96,201,223,224","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"alphac_overlap","iptm_holo":0.92,"iptm_apo":0.22,"delta_iptm":0.7000000000000001,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":0.3844084441661834,"boltz_confidence_score":null,"mint_self_score":0.9265916347503662,"dG_REU":-17.35,"iplDDT_10A":96.52305555555556,"H3_avg_pLDDT":95.2275,"selectivity_ratio":4.181818181818182,"hotspot_hit_count":5.0,"dSASA_A2":1698.0,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.7000000000000001,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.49,"fl_holo_ab_iptm":0.26,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.43000000000000005,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.25,"fl_kd_contact_jaccard":0.152,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_6254575_binder9","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGYDISSYYVSWFRQAPGKEREFLAVIYTSGSTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARFSGTHGGSGLHYSNWGQGTLVTVSS","source_round":"round_023","recommendation":"Full-length fail","cluster_id":23004,"cluster_size":1,"hotspot_hit_residues":"","hotspot_hit_positions":"","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"patch1_edge_overlap","iptm_holo":0.85,"iptm_apo":0.57,"delta_iptm":0.28,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":null,"boltz_confidence_score":null,"mint_self_score":null,"dG_REU":-14.35,"iplDDT_10A":91.63071428571428,"H3_avg_pLDDT":82.490625,"selectivity_ratio":1.4912280701754388,"hotspot_hit_count":0.0,"dSASA_A2":1702.1,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.28,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.68,"fl_holo_ab_iptm":0.6,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.16999999999999993,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.28,"fl_kd_contact_jaccard":0.163,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder1","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYSMSWFRQAPGKEREFLAVIYISGNTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWHSHGGGYGYGYDIWGQGTLVTVSS","source_round":"round_023","recommendation":"Full-length fail","cluster_id":23000,"cluster_size":3,"hotspot_hit_residues":"","hotspot_hit_positions":"","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"patch1_edge_overlap","iptm_holo":0.89,"iptm_apo":0.67,"delta_iptm":0.2199999999999999,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":null,"boltz_confidence_score":null,"mint_self_score":null,"dG_REU":23.71,"iplDDT_10A":94.19268292682926,"H3_avg_pLDDT":88.848125,"selectivity_ratio":1.3283582089552237,"hotspot_hit_count":0.0,"dSASA_A2":1840.7,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.2199999999999999,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.67,"fl_holo_ab_iptm":0.61,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.21999999999999997,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.391,"fl_kd_contact_jaccard":0.184,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder6","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYYMSWFRQAPGKEREFLAVIYISGSTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWHSHGGGYGYGYDIWGQGTLVTVSS","source_round":"round_023","recommendation":"Full-length fail","cluster_id":23000,"cluster_size":3,"hotspot_hit_residues":"","hotspot_hit_positions":"","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"patch1_edge_overlap","iptm_holo":0.92,"iptm_apo":0.46,"delta_iptm":0.46,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":null,"boltz_confidence_score":null,"mint_self_score":null,"dG_REU":-15.73,"iplDDT_10A":95.76119047619048,"H3_avg_pLDDT":91.945625,"selectivity_ratio":2.0,"hotspot_hit_count":0.0,"dSASA_A2":1856.2,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.46,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.6,"fl_holo_ab_iptm":0.49,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.32000000000000006,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.417,"fl_kd_contact_jaccard":0.233,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":true,"developability_pass":true},{"design_id":"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder0","sequence":"EVQLVESGGGLVQPGGSLRLSCAASGFDISSYYMSWFRQAPGKEREFLAVIYISGNTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARWHSHGGGYGYGYDIWGQGTLVTVSS","source_round":"round_023","recommendation":"Full-length fail","cluster_id":23000,"cluster_size":3,"hotspot_hit_residues":"","hotspot_hit_positions":"","hotspot_spec":"30,50,54,90,96,98,103,154,157,166,201,223,224,230","patch":"patch1_edge_overlap","iptm_holo":0.93,"iptm_apo":0.48,"delta_iptm":0.45,"mean_iptm_holo_3seed":null,"std_iptm_holo_3seed":null,"mean_iptm_apo_3seed":null,"std_iptm_apo_3seed":null,"mean_delta_iptm_3seed":null,"boltz_iptm":null,"boltz_confidence_score":null,"mint_self_score":null,"dG_REU":-20.8,"iplDDT_10A":95.74666666666668,"H3_avg_pLDDT":91.54,"selectivity_ratio":1.9375000000000002,"hotspot_hit_count":0.0,"dSASA_A2":1785.5,"net_charge":null,"plddt":null,"holo_minus_apo_iptm":0.45,"holo_minus_apo_iplddt":null,"ranking_score":null,"fl_holo_iptm":0.51,"fl_holo_ab_iptm":0.38,"fl_holo_ac_iptm":null,"fl_holo_delta_vs_kd":-0.42000000000000004,"fl_apo_iptm":null,"fl_apo_ab_iptm":null,"fl_holo_minus_apo_ab_iptm":null,"fl_contact_consistency_pass":true,"fl_kd_contact_recall":0.417,"fl_kd_contact_jaccard":0.238,"pass_ligand_selective":true,"strong_ligand_selective":false,"apo_binds_btk":false,"is_cluster_rep":false,"developability_pass":true}];
+const CLUSTERS = [{"cluster_id": 9, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_9526409_binder1", "best_delta_iptm": 0.82, "mean_delta_iptm": 0.82, "best_mint": 0.845, "mean_boltz": 0.842, "avg_hotspot": 5.0, "best_dG": -32.6}, {"cluster_id": 0, "size": 3, "rep_id": "BTK_8FD9_patch3_ac_helix_1927450_binder8", "best_delta_iptm": 0.81, "mean_delta_iptm": 0.803, "best_mint": 0.857, "mean_boltz": 0.387, "avg_hotspot": 4.3, "best_dG": -28.1}, {"cluster_id": 2, "size": 3, "rep_id": "BTK_8FD9_patch3_ac_helix_1927450_binder7", "best_delta_iptm": 0.81, "mean_delta_iptm": 0.8, "best_mint": 0.831, "mean_boltz": 0.699, "avg_hotspot": 4.0, "best_dG": -29.4}, {"cluster_id": 6, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_8077961_binder0", "best_delta_iptm": 0.81, "mean_delta_iptm": 0.785, "best_mint": 0.88, "mean_boltz": 0.497, "avg_hotspot": 4.0, "best_dG": -41.7}, {"cluster_id": 5, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_1927450_binder0", "best_delta_iptm": 0.81, "mean_delta_iptm": 0.795, "best_mint": 0.854, "mean_boltz": 0.438, "avg_hotspot": 4.0, "best_dG": -30.4}, {"cluster_id": 7, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_8077961_binder1", "best_delta_iptm": 0.8, "mean_delta_iptm": 0.79, "best_mint": 0.864, "mean_boltz": 0.67, "avg_hotspot": 4.0, "best_dG": -41.0}, {"cluster_id": 3, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_1927450_binder9", "best_delta_iptm": 0.8, "mean_delta_iptm": 0.8, "best_mint": 0.816, "mean_boltz": 0.539, "avg_hotspot": 4.0, "best_dG": -25.9}, {"cluster_id": 4, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_9181205_binder5", "best_delta_iptm": 0.8, "mean_delta_iptm": 0.8, "best_mint": 0.845, "mean_boltz": 0.813, "avg_hotspot": 4.0, "best_dG": -20.9}, {"cluster_id": 11, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_8077961_binder5", "best_delta_iptm": 0.8, "mean_delta_iptm": 0.8, "best_mint": 0.855, "mean_boltz": 0.4, "avg_hotspot": 4.0, "best_dG": -42.3}, {"cluster_id": 12, "size": 3, "rep_id": "BTK_8FD9_patch3_ac_helix_8077961_binder7", "best_delta_iptm": 0.79, "mean_delta_iptm": 0.783, "best_mint": 0.84, "mean_boltz": 0.408, "avg_hotspot": 4.0, "best_dG": -38.9}, {"cluster_id": 1, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_9181205_binder6", "best_delta_iptm": 0.78, "mean_delta_iptm": 0.775, "best_mint": 0.834, "mean_boltz": 0.899, "avg_hotspot": 4.0, "best_dG": -28.9}, {"cluster_id": 10, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_9181205_binder4", "best_delta_iptm": 0.78, "mean_delta_iptm": 0.78, "best_mint": 0.826, "mean_boltz": 0.814, "avg_hotspot": 4.0, "best_dG": -25.2}, {"cluster_id": 8, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_9526409_binder6", "best_delta_iptm": 0.77, "mean_delta_iptm": 0.765, "best_mint": 0.838, "mean_boltz": 0.72, "avg_hotspot": 4.0, "best_dG": -32.0}, {"cluster_id": 18, "size": 2, "rep_id": "BTK_8FD9_patch3_ac_helix_9526409_binder7", "best_delta_iptm": 0.75, "mean_delta_iptm": 0.725, "best_mint": 0.822, "mean_boltz": 0.813, "avg_hotspot": 4.0, "best_dG": -31.6}, {"cluster_id": 13, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_5617637_binder2", "best_delta_iptm": 0.74, "mean_delta_iptm": 0.74, "best_mint": 0.832, "mean_boltz": 0.373, "avg_hotspot": 5.0, "best_dG": -8.1}, {"cluster_id": 17, "size": 3, "rep_id": "BTK_8FD9_patch1_clobe_8202816_binder6", "best_delta_iptm": 0.71, "mean_delta_iptm": 0.67, "best_mint": 0.818, "mean_boltz": 0.583, "avg_hotspot": 6.0, "best_dG": 1.2}, {"cluster_id": 14, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_8829653_binder1", "best_delta_iptm": 0.69, "mean_delta_iptm": 0.69, "best_mint": 0.904, "mean_boltz": 0.86, "avg_hotspot": 3.0, "best_dG": -31.6}, {"cluster_id": 19, "size": 3, "rep_id": "BTK_8FD9_patch3_ac_helix_3500658_binder1", "best_delta_iptm": 0.67, "mean_delta_iptm": 0.6, "best_mint": 0.858, "mean_boltz": 0.594, "avg_hotspot": 4.7, "best_dG": -43.3}, {"cluster_id": 20, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_9181205_binder7", "best_delta_iptm": 0.66, "mean_delta_iptm": 0.66, "best_mint": 0.862, "mean_boltz": 0.84, "avg_hotspot": 4.0, "best_dG": -1.6}, {"cluster_id": 22, "size": 1, "rep_id": "BTK_8FD9_patch3_ac_helix_6251264_binder5", "best_delta_iptm": 0.6, "mean_delta_iptm": 0.6, "best_mint": 0.82, "mean_boltz": 0.546, "avg_hotspot": 4.0, "best_dG": -21.9}, {"cluster_id": 16, "size": 2, "rep_id": "BTK_8FD9_patch1_clobe_7681861_binder3", "best_delta_iptm": 0.54, "mean_delta_iptm": 0.47, "best_mint": 0.843, "mean_boltz": 0.806, "avg_hotspot": 2.0, "best_dG": -16.7}, {"cluster_id": 21, "size": 1, "rep_id": "BTK_8FD9_patch1_clobe_1664236_binder6", "best_delta_iptm": 0.44, "mean_delta_iptm": 0.44, "best_mint": 0.851, "mean_boltz": 0.697, "avg_hotspot": 2.0, "best_dG": -1.2}, {"cluster_id": 23, "size": 1, "rep_id": "BTK_8FD9_patch1_clobe_9774831_binder3", "best_delta_iptm": 0.41, "mean_delta_iptm": 0.41, "best_mint": 0.867, "mean_boltz": 0.736, "avg_hotspot": 2.0, "best_dG": 11.1}, {"cluster_id": 15, "size": 1, "rep_id": "BTK_8FD9_patch1_clobe_7681861_binder0", "best_delta_iptm": 0.35, "mean_delta_iptm": 0.35, "best_mint": 0.855, "mean_boltz": 0.739, "avg_hotspot": 2.0, "best_dG": -6.3}];
+const HOTSPOT_FREQ = {"E94": 8, "R96": 34, "H97": 36, "F99": 33, "H226": 33, "L89": 1, "N90": 4, "T161": 5, "K179": 5, "L14": 3, "G15": 3, "Y91": 3};
+const TALLIES = {"stage0_all_metrics": 375, "stage1_basic_filters": 282, "stage2_confident": 64, "stage2b_hotspots": 64, "stage3_ligand_selective_all": 64, "stage3_ligand_selective_pass": 42, "stage4_diverse": 42, "stage5_developability": 42, "stage5_developability_pass": 42};
+const HOTSPOT_RESI = [14, 15, 89, 90, 91, 94, 96, 97, 99, 161, 179, 226];
+const N_DESIGNS = 51;
+const LEGACY_HOTSPOT_N_DESIGNS = 42;
+const ASSET_VERSION = '20260702_amber_raw_total_esurf';
+const SELECTED_TEST_IDS = [
+  "BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder6",
+  "BTK_8FD9_patch3_ac_helix_1927450_binder7",
+  "BTK_8FD9_patch3_ac_helix_9526409_binder1",
+  "BTK_8FD9_patch3_ac_helix_8829653_binder1",
+  "BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder3",
+  "BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder0",
+  "BTK_8FD9_patch1_clobe_8202816_binder6",
+  "BTK_8FD9_patch3_ac_helix_9526409_binder7",
+  "BTK_8FD9_patch3_ac_helix_9181205_binder5",
+  "BTK_8FD9_patch1_clobe_7681861_binder2"
+];
+const STARRED_IDS = new Set(SELECTED_TEST_IDS);
+const AMBER_METRICS = {"BTK_8FD9_kdholo_alphac_overlap_ci05_5253849_binder1":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder0":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-4.605056399999739,"apo_DELTA_TOTAL":33.289074240003174,"holo_minus_apo_DELTA_TOTAL":-37.89413064000291,"holo_VDWAALS":-48.98500000000013,"holo_EEL":-346.7644,"holo_EGB":400.9672999999998,"holo_ESURF":-9.822956399999995,"holo_DELTA_G_gas":-395.7494000000024,"holo_DELTA_G_solv":391.14434359999996,"apo_VDWAALS":-18.243899999999826,"apo_EEL":-315.8945999999996,"apo_EGB":377.4084000000005,"apo_ESURF":-9.980825759999995,"apo_DELTA_G_gas":-334.13850000000093,"apo_DELTA_G_solv":367.4275742400007,"holo_minus_apo_VDWAALS":-30.7411000000003,"holo_minus_apo_EEL":-30.869800000000396,"holo_minus_apo_EGB":23.558899999999312,"holo_minus_apo_ESURF":0.1578693599999994,"holo_minus_apo_DELTA_G_gas":-61.61090000000149,"holo_minus_apo_DELTA_G_solv":23.71676935999926},"BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder1":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_kdholo_nlobe_overlap_ci05_1888480_binder3":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-7.159042799998133,"apo_DELTA_TOTAL":22.598861840007885,"holo_minus_apo_DELTA_TOTAL":-29.757904640006018,"holo_VDWAALS":-36.17970000000105,"holo_EEL":-378.0654999999988,"holo_EGB":416.82819999999947,"holo_ESURF":-9.742042799999993,"holo_DELTA_G_gas":-414.2451999999994,"holo_DELTA_G_solv":407.08615719999966,"apo_VDWAALS":-20.17859999999996,"apo_EEL":-388.53819999999905,"apo_EGB":440.97450000000026,"apo_ESURF":-9.658838159999995,"apo_DELTA_G_gas":-408.7167999999965,"apo_DELTA_G_solv":431.3156618400003,"holo_minus_apo_VDWAALS":-16.001100000001088,"holo_minus_apo_EEL":10.472700000000259,"holo_minus_apo_EGB":-24.146300000000792,"holo_minus_apo_ESURF":-0.08320463999999816,"holo_minus_apo_DELTA_G_gas":-5.5284000000028755,"holo_minus_apo_DELTA_G_solv":-24.22950464000064},"BTK_8FD9_kdholo_nlobe_overlap_ci05_9172753_binder7":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder0":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder1":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_2808756_binder6":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":63.947513439999966,"apo_DELTA_TOTAL":503.37131463999685,"holo_minus_apo_DELTA_TOTAL":-439.4238011999969,"holo_VDWAALS":-13.798300000000268,"holo_EEL":-80.72910000000047,"holo_EGB":172.1443999999999,"holo_ESURF":-13.66948656000001,"holo_DELTA_G_gas":-94.52739999999903,"holo_DELTA_G_solv":158.47491343999945,"apo_VDWAALS":415.22579999999994,"apo_EEL":-75.9361000000008,"apo_EGB":177.9493999999995,"apo_ESURF":-13.867785359999978,"apo_DELTA_G_gas":339.28969999999936,"apo_DELTA_G_solv":164.08161463999954,"holo_minus_apo_VDWAALS":-429.0241000000002,"holo_minus_apo_EEL":-4.792999999999665,"holo_minus_apo_EGB":-5.804999999999609,"holo_minus_apo_ESURF":0.1982987999999679,"holo_minus_apo_DELTA_G_gas":-433.8170999999984,"holo_minus_apo_DELTA_G_solv":-5.606701200000089},"BTK_8FD9_kdholo_patch1_edge_overlap_ci05_6254575_binder9":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch1_clobe_1664236_binder6":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch1_clobe_7681861_binder0":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch1_clobe_7681861_binder2":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":310.656153119995,"apo_DELTA_TOTAL":1875.426454479999,"holo_minus_apo_DELTA_TOTAL":-1564.770301360004,"holo_VDWAALS":245.75220000000002,"holo_EEL":-224.39810000000216,"holo_EGB":302.8733000000002,"holo_ESURF":-13.571246880000004,"holo_DELTA_G_gas":21.354099999998652,"holo_DELTA_G_solv":289.30205311999975,"apo_VDWAALS":1795.472,"apo_EEL":-242.10160000000087,"apo_EGB":335.9243999999999,"apo_ESURF":-13.868345519999984,"apo_DELTA_G_gas":1553.3703999999998,"apo_DELTA_G_solv":322.0560544799996,"holo_minus_apo_VDWAALS":-1549.7197999999999,"holo_minus_apo_EEL":17.703499999998712,"holo_minus_apo_EGB":-33.05109999999968,"holo_minus_apo_ESURF":0.2970986399999802,"holo_minus_apo_DELTA_G_gas":-1532.0163000000011,"holo_minus_apo_DELTA_G_solv":-32.75400135999985},"BTK_8FD9_patch1_clobe_7681861_binder3":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch1_clobe_8202816_binder0":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch1_clobe_8202816_binder2":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch1_clobe_8202816_binder6":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":281.38598567999725,"apo_DELTA_TOTAL":8769.008816239999,"holo_minus_apo_DELTA_TOTAL":-8487.622830560002,"holo_VDWAALS":235.4004000000001,"holo_EEL":-253.98050000000148,"holo_EGB":314.0446999999999,"holo_ESURF":-14.078614319999986,"holo_DELTA_G_gas":-18.580100000002858,"holo_DELTA_G_solv":299.9660856800001,"apo_VDWAALS":8561.425299999999,"apo_EEL":-145.3188999999984,"apo_EGB":372.7280000000003,"apo_ESURF":-19.825583759999994,"apo_DELTA_G_gas":8416.1064,"apo_DELTA_G_solv":352.9024162400001,"holo_minus_apo_VDWAALS":-8326.024899999999,"holo_minus_apo_EEL":-108.66160000000309,"holo_minus_apo_EGB":-58.68330000000037,"holo_minus_apo_ESURF":5.746969440000008,"holo_minus_apo_DELTA_G_gas":-8434.686500000003,"holo_minus_apo_DELTA_G_solv":-52.93633055999999},"BTK_8FD9_patch1_clobe_9774831_binder3":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_1927450_binder0":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-35.00172023999403,"apo_DELTA_TOTAL":3561.3156477600005,"holo_minus_apo_DELTA_TOTAL":-3596.3173679999945,"holo_VDWAALS":-80.2946999999997,"holo_EEL":9.737900000000081,"holo_EGB":49.26399999999967,"holo_ESURF":-13.708920239999983,"holo_DELTA_G_gas":-70.55679999999847,"holo_DELTA_G_solv":35.555079759999444,"apo_VDWAALS":3466.7192,"apo_EEL":53.84109999999964,"apo_EGB":53.327099999999746,"apo_ESURF":-12.571752239999995,"apo_DELTA_G_gas":3520.560300000001,"apo_DELTA_G_solv":40.75534775999995,"holo_minus_apo_VDWAALS":-3547.0139,"holo_minus_apo_EEL":-44.10319999999956,"holo_minus_apo_EGB":-4.063100000000077,"holo_minus_apo_ESURF":-1.1371679999999884,"holo_minus_apo_DELTA_G_gas":-3591.1170999999995,"holo_minus_apo_DELTA_G_solv":-5.200268000000506},"BTK_8FD9_patch3_ac_helix_1927450_binder1":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-1.1494608800003334,"apo_DELTA_TOTAL":37981.473344879996,"holo_minus_apo_DELTA_TOTAL":-37982.622805759995,"holo_VDWAALS":-56.905099999999834,"holo_EEL":-62.42449999999917,"holo_EGB":131.5483999999999,"holo_ESURF":-13.368260880000008,"holo_DELTA_G_gas":-119.32960000000094,"holo_DELTA_G_solv":118.18013911999992,"apo_VDWAALS":37876.558899999996,"apo_EEL":26.363500000001295,"apo_EGB":90.30189999999993,"apo_ESURF":-11.750955119999993,"apo_DELTA_G_gas":37902.922399999996,"apo_DELTA_G_solv":78.55094487999963,"holo_minus_apo_VDWAALS":-37933.46399999999,"holo_minus_apo_EEL":-88.78800000000047,"holo_minus_apo_EGB":41.24649999999997,"holo_minus_apo_ESURF":-1.617305760000015,"holo_minus_apo_DELTA_G_gas":-38022.25199999999,"holo_minus_apo_DELTA_G_solv":39.62919424000029},"BTK_8FD9_patch3_ac_helix_1927450_binder2":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":53.53608463999444,"apo_DELTA_TOTAL":112604.81231264,"holo_minus_apo_DELTA_TOTAL":-112551.276228,"holo_VDWAALS":-2.0418999999999414,"holo_EEL":13.09649999999965,"holo_EGB":55.8891000000001,"holo_ESURF":-13.407615359999994,"holo_DELTA_G_gas":11.054599999999482,"holo_DELTA_G_solv":42.48148464000019,"apo_VDWAALS":112502.1842,"apo_EEL":71.67790000000241,"apo_EGB":42.43820000000028,"apo_ESURF":-11.487987359999998,"apo_DELTA_G_gas":112573.86210000001,"apo_DELTA_G_solv":30.950212640000018,"holo_minus_apo_VDWAALS":-112504.2261,"holo_minus_apo_EEL":-58.58140000000276,"holo_minus_apo_EGB":13.45089999999982,"holo_minus_apo_ESURF":-1.919627999999996,"holo_minus_apo_DELTA_G_gas":-112562.80750000001,"holo_minus_apo_DELTA_G_solv":11.531272000000172},"BTK_8FD9_patch3_ac_helix_1927450_binder3":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":208.88778400000592,"apo_DELTA_TOTAL":2106.0400083199966,"holo_minus_apo_DELTA_TOTAL":-1897.1522243199906,"holo_VDWAALS":183.28309999999988,"holo_EEL":44.00560000000041,"holo_EGB":-4.603699999999435,"holo_ESURF":-13.797215999999992,"holo_DELTA_G_gas":227.28869999999915,"holo_DELTA_G_solv":-18.400915999999143,"apo_VDWAALS":2015.2193,"apo_EEL":62.89409999999771,"apo_EGB":41.19390000000021,"apo_ESURF":-13.267291679999985,"apo_DELTA_G_gas":2078.1133999999965,"apo_DELTA_G_solv":27.926608320000696,"holo_minus_apo_VDWAALS":-1831.9362,"holo_minus_apo_EEL":-18.888499999997293,"holo_minus_apo_EGB":-45.79759999999965,"holo_minus_apo_ESURF":-0.5299243200000063,"holo_minus_apo_DELTA_G_gas":-1850.8246999999974,"holo_minus_apo_DELTA_G_solv":-46.32752431999984},"BTK_8FD9_patch3_ac_helix_1927450_binder4":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":116.71708448000209,"apo_DELTA_TOTAL":582.646915920006,"holo_minus_apo_DELTA_TOTAL":-465.9298314400039,"holo_VDWAALS":64.57769999999982,"holo_EEL":-57.23669999999947,"holo_EGB":122.99000000000024,"holo_ESURF":-13.613915519999999,"holo_DELTA_G_gas":7.341000000000349,"holo_DELTA_G_solv":109.37608448000037,"apo_VDWAALS":488.10010000000005,"apo_EEL":-27.89089999999851,"apo_EGB":135.83409999999958,"apo_ESURF":-13.39638407999999,"apo_DELTA_G_gas":460.2092000000048,"apo_DELTA_G_solv":122.43771591999962,"holo_minus_apo_VDWAALS":-423.52240000000023,"holo_minus_apo_EEL":-29.345800000000963,"holo_minus_apo_EGB":-12.844099999999344,"holo_minus_apo_ESURF":-0.217531440000009,"holo_minus_apo_DELTA_G_gas":-452.86820000000444,"holo_minus_apo_DELTA_G_solv":-13.061631439999246},"BTK_8FD9_patch3_ac_helix_1927450_binder5":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":198.15086375999635,"apo_DELTA_TOTAL":2003.1250749599967,"holo_minus_apo_DELTA_TOTAL":-1804.9742112000004,"holo_VDWAALS":172.6401000000002,"holo_EEL":-19.03639999999905,"holo_EGB":58.24009999999976,"holo_ESURF":-13.692936240000009,"holo_DELTA_G_gas":153.60369999999966,"holo_DELTA_G_solv":44.5471637600001,"apo_VDWAALS":1873.0444,"apo_EEL":36.62510000000111,"apo_EGB":106.92119999999977,"apo_ESURF":-13.465625040000006,"apo_DELTA_G_gas":1909.6694999999982,"apo_DELTA_G_solv":93.45557496000015,"holo_minus_apo_VDWAALS":-1700.4042999999997,"holo_minus_apo_EEL":-55.66150000000016,"holo_minus_apo_EGB":-48.681100000000015,"holo_minus_apo_ESURF":-0.2273112000000026,"holo_minus_apo_DELTA_G_gas":-1756.0657999999985,"holo_minus_apo_DELTA_G_solv":-48.908411200000046},"BTK_8FD9_patch3_ac_helix_1927450_binder6":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":79.07376567999381,"apo_DELTA_TOTAL":1246.0570138400017,"holo_minus_apo_DELTA_TOTAL":-1166.9832481600079,"holo_VDWAALS":27.237499999999727,"holo_EEL":-56.298899999999776,"holo_EGB":121.67810000000009,"holo_ESURF":-13.542934319999993,"holo_DELTA_G_gas":-29.061400000002322,"holo_DELTA_G_solv":108.13516568000023,"apo_VDWAALS":1156.3111,"apo_EEL":-33.54830000000038,"apo_EGB":136.52580000000034,"apo_ESURF":-13.231586159999999,"apo_DELTA_G_gas":1122.7628000000022,"apo_DELTA_G_solv":123.29421384000034,"holo_minus_apo_VDWAALS":-1129.0736000000002,"holo_minus_apo_EEL":-22.750599999999395,"holo_minus_apo_EGB":-14.847700000000259,"holo_minus_apo_ESURF":-0.3113481599999943,"holo_minus_apo_DELTA_G_gas":-1151.8242000000046,"holo_minus_apo_DELTA_G_solv":-15.159048160000111},"BTK_8FD9_patch3_ac_helix_1927450_binder7":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":121.10932791999767,"apo_DELTA_TOTAL":11444.00714872,"holo_minus_apo_DELTA_TOTAL":-11322.897820800003,"holo_VDWAALS":65.20719999999983,"holo_EEL":-52.5687999999991,"holo_EGB":122.02689999999984,"holo_ESURF":-13.555972079999975,"holo_DELTA_G_gas":12.63839999999982,"holo_DELTA_G_solv":108.47092792000012,"apo_VDWAALS":11343.4584,"apo_EEL":8.53099999999722,"apo_EGB":103.6586000000002,"apo_ESURF":-11.640851279999985,"apo_DELTA_G_gas":11351.989399999999,"apo_DELTA_G_solv":92.01774872000078,"holo_minus_apo_VDWAALS":-11278.251199999999,"holo_minus_apo_EEL":-61.09979999999632,"holo_minus_apo_EGB":18.368299999999635,"holo_minus_apo_ESURF":-1.9151207999999897,"holo_minus_apo_DELTA_G_gas":-11339.350999999999,"holo_minus_apo_DELTA_G_solv":16.45317919999934},"BTK_8FD9_patch3_ac_helix_1927450_binder8":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-34.57581191999452,"apo_DELTA_TOTAL":1549.8632752799986,"holo_minus_apo_DELTA_TOTAL":-1584.439087199993,"holo_VDWAALS":-80.61689999999976,"holo_EEL":4.115499999999884,"holo_EGB":55.630399999999554,"holo_ESURF":-13.704811920000019,"holo_DELTA_G_gas":-76.50139999999556,"holo_DELTA_G_solv":41.925588079999216,"apo_VDWAALS":1451.0018999999998,"apo_EEL":9.76089999999931,"apo_EGB":102.69619999999964,"apo_ESURF":-13.59572472,"apo_DELTA_G_gas":1460.7628000000004,"apo_DELTA_G_solv":89.10047527999927,"holo_minus_apo_VDWAALS":-1531.6187999999995,"holo_minus_apo_EEL":-5.645399999999427,"holo_minus_apo_EGB":-47.06580000000008,"holo_minus_apo_ESURF":-0.10908720000001892,"holo_minus_apo_DELTA_G_gas":-1537.264199999996,"holo_minus_apo_DELTA_G_solv":-47.17488720000006},"BTK_8FD9_patch3_ac_helix_1927450_binder9":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":69.72475792000114,"apo_DELTA_TOTAL":1176.2930688799934,"holo_minus_apo_DELTA_TOTAL":-1106.5683109599922,"holo_VDWAALS":17.14469999999983,"holo_EEL":16.092099999998027,"holo_EGB":50.005499999999756,"holo_ESURF":-13.517542079999991,"holo_DELTA_G_gas":33.236799999998766,"holo_DELTA_G_solv":36.487957919999644,"apo_VDWAALS":1083.3428,"apo_EEL":92.39839999999822,"apo_EGB":12.203500000000076,"apo_ESURF":-11.651631120000012,"apo_DELTA_G_gas":1175.7412000000004,"apo_DELTA_G_solv":0.5518688800000291,"holo_minus_apo_VDWAALS":-1066.1981,"holo_minus_apo_EEL":-76.30630000000019,"holo_minus_apo_EGB":37.80199999999968,"holo_minus_apo_ESURF":-1.8659109599999795,"holo_minus_apo_DELTA_G_gas":-1142.5044000000016,"holo_minus_apo_DELTA_G_solv":35.936089039999615},"BTK_8FD9_patch3_ac_helix_3500658_binder1":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_3500658_binder2":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_3500658_binder7":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_5617637_binder2":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_6251264_binder5":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_8077961_binder0":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-29.709537839993573,"apo_DELTA_TOTAL":1235.555647279998,"holo_minus_apo_DELTA_TOTAL":-1265.2651851199917,"holo_VDWAALS":-61.80229999999983,"holo_EEL":59.50280000000021,"holo_EGB":-14.311799999999721,"holo_ESURF":-13.098237840000017,"holo_DELTA_G_gas":-2.2994999999955326,"holo_DELTA_G_solv":-27.41003783999986,"apo_VDWAALS":1136.5451000000003,"apo_EEL":-45.38980000000083,"apo_EGB":158.4378999999999,"apo_ESURF":-14.03755272,"apo_DELTA_G_gas":1091.1552999999967,"apo_DELTA_G_solv":144.40034727999932,"holo_minus_apo_VDWAALS":-1198.3474,"holo_minus_apo_EEL":104.89260000000104,"holo_minus_apo_EGB":-172.74969999999962,"holo_minus_apo_ESURF":0.9393148799999835,"holo_minus_apo_DELTA_G_gas":-1093.4547999999922,"holo_minus_apo_DELTA_G_solv":-171.81038511999918},"BTK_8FD9_patch3_ac_helix_8077961_binder1":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-16.549002399999154,"apo_DELTA_TOTAL":419417.75814856,"holo_minus_apo_DELTA_TOTAL":-419434.30715096,"holo_VDWAALS":-53.73829999999998,"holo_EEL":47.53860000000168,"holo_EGB":2.844100000000253,"holo_ESURF":-13.193402399999997,"holo_DELTA_G_gas":-6.199699999997392,"holo_DELTA_G_solv":-10.349302399999715,"apo_VDWAALS":419286.45170000003,"apo_EEL":-30.682999999999083,"apo_EGB":178.06929999999988,"apo_ESURF":-16.079851440000013,"apo_DELTA_G_gas":419255.7687,"apo_DELTA_G_solv":161.98944856000026,"holo_minus_apo_VDWAALS":-419340.19000000006,"holo_minus_apo_EEL":78.22160000000076,"holo_minus_apo_EGB":-175.22519999999963,"holo_minus_apo_ESURF":2.8864490400000165,"holo_minus_apo_DELTA_G_gas":-419261.9684,"holo_minus_apo_DELTA_G_solv":-172.33875095999997},"BTK_8FD9_patch3_ac_helix_8077961_binder2":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_8077961_binder3":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_8077961_binder4":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_8077961_binder5":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-24.109503280000354,"apo_DELTA_TOTAL":24456.377131999994,"holo_minus_apo_DELTA_TOTAL":-24480.486635279995,"holo_VDWAALS":-57.04459999999972,"holo_EEL":-6.703700000000026,"holo_EGB":52.95029999999997,"holo_ESURF":-13.31150328000001,"holo_DELTA_G_gas":-63.74829999999929,"holo_DELTA_G_solv":39.63879671999962,"apo_VDWAALS":24361.4367,"apo_EEL":-62.02390000000196,"apo_EGB":170.15790000000015,"apo_ESURF":-13.193567999999985,"apo_DELTA_G_gas":24299.412799999995,"apo_DELTA_G_solv":156.9643320000007,"holo_minus_apo_VDWAALS":-24418.4813,"holo_minus_apo_EEL":55.32020000000193,"holo_minus_apo_EGB":-117.20760000000018,"holo_minus_apo_ESURF":-0.11793528000002595,"holo_minus_apo_DELTA_G_gas":-24363.161099999994,"holo_minus_apo_DELTA_G_solv":-117.32553528000108},"BTK_8FD9_patch3_ac_helix_8077961_binder6":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_8077961_binder7":{"batch":"others","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-3.8647868799980643,"apo_DELTA_TOTAL":4547.950087439998,"holo_minus_apo_DELTA_TOTAL":-4551.814874319996,"holo_VDWAALS":-54.0168000000001,"holo_EEL":27.325300000000425,"holo_EGB":36.29500000000053,"holo_ESURF":-13.468286879999987,"holo_DELTA_G_gas":-26.691500000000815,"holo_DELTA_G_solv":22.826713120000477,"apo_VDWAALS":4428.440299999999,"apo_EEL":-73.14229999999952,"apo_EGB":207.24869999999987,"apo_ESURF":-14.596612559999997,"apo_DELTA_G_gas":4355.298,"apo_DELTA_G_solv":192.65208743999938,"holo_minus_apo_VDWAALS":-4482.4571,"holo_minus_apo_EEL":100.46759999999995,"holo_minus_apo_EGB":-170.95369999999934,"holo_minus_apo_ESURF":1.1283256800000103,"holo_minus_apo_DELTA_G_gas":-4381.989500000001,"holo_minus_apo_DELTA_G_solv":-169.8253743199989},"BTK_8FD9_patch3_ac_helix_8829653_binder1":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":158.45688528000392,"apo_DELTA_TOTAL":2515.66745608,"holo_minus_apo_DELTA_TOTAL":-2357.2105707999963,"holo_VDWAALS":109.47069999999985,"holo_EEL":-21.455000000001746,"holo_EGB":83.62120000000004,"holo_ESURF":-13.18001472000001,"holo_DELTA_G_gas":88.01570000000174,"holo_DELTA_G_solv":70.44118528000035,"apo_VDWAALS":2363.0329,"apo_EEL":191.5109999999986,"apo_EGB":-19.220399999999472,"apo_ESURF":-19.656043920000016,"apo_DELTA_G_gas":2554.543899999998,"apo_DELTA_G_solv":-38.87644391999993,"holo_minus_apo_VDWAALS":-2253.5622000000003,"holo_minus_apo_EEL":-212.96600000000035,"holo_minus_apo_EGB":102.84159999999952,"holo_minus_apo_ESURF":6.476029200000006,"holo_minus_apo_DELTA_G_gas":-2466.528199999996,"holo_minus_apo_DELTA_G_solv":109.31762920000028},"BTK_8FD9_patch3_ac_helix_9181205_binder1":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_9181205_binder4":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_9181205_binder5":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":-9.078663200001756,"apo_DELTA_TOTAL":4253.718776719996,"holo_minus_apo_DELTA_TOTAL":-4262.7974399199975,"holo_VDWAALS":-71.49049999999966,"holo_EEL":173.16729999999916,"holo_EGB":-97.22050000000013,"holo_ESURF":-13.5349632,"holo_DELTA_G_gas":101.6768000000011,"holo_DELTA_G_solv":-110.75546320000058,"apo_VDWAALS":4151.7991999999995,"apo_EEL":140.9326999999994,"apo_EGB":-25.05289999999991,"apo_ESURF":-13.960223279999987,"apo_DELTA_G_gas":4292.731899999999,"apo_DELTA_G_solv":-39.01312327999972,"holo_minus_apo_VDWAALS":-4223.289699999999,"holo_minus_apo_EEL":32.23459999999977,"holo_minus_apo_EGB":-72.16760000000022,"holo_minus_apo_ESURF":0.42526007999998683,"holo_minus_apo_DELTA_G_gas":-4191.055099999998,"holo_minus_apo_DELTA_G_solv":-71.74233992000086},"BTK_8FD9_patch3_ac_helix_9181205_binder6":{"batch":"others","holo_status":"ok","apo_status":"missing","holo_DELTA_TOTAL":-6.103631280002446,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_VDWAALS":-70.45550000000003,"holo_EEL":167.1945999999989,"holo_EGB":-89.16229999999973,"holo_ESURF":-13.680431280000015,"holo_DELTA_G_gas":96.73909999999523,"holo_DELTA_G_solv":-102.84273127999995,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_9181205_binder7":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_9526409_binder1":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":102.34183335999842,"apo_DELTA_TOTAL":763.6610648800033,"holo_minus_apo_DELTA_TOTAL":-661.3192315200049,"holo_VDWAALS":37.12429999999995,"holo_EEL":107.90359999999964,"holo_EGB":-28.411500000000387,"holo_ESURF":-14.274566639999996,"holo_DELTA_G_gas":145.02790000000095,"holo_DELTA_G_solv":-42.68606664000026,"apo_VDWAALS":688.2179000000001,"apo_EEL":100.36859999999979,"apo_EGB":-14.62509999999952,"apo_ESURF":-10.300335119999986,"apo_DELTA_G_gas":788.5865000000031,"apo_DELTA_G_solv":-24.925435119999747,"holo_minus_apo_VDWAALS":-651.0936000000002,"holo_minus_apo_EEL":7.5349999999998545,"holo_minus_apo_EGB":-13.786400000000867,"holo_minus_apo_ESURF":-3.9742315200000107,"holo_minus_apo_DELTA_G_gas":-643.5586000000021,"holo_minus_apo_DELTA_G_solv":-17.760631520000516},"BTK_8FD9_patch3_ac_helix_9526409_binder2":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_9526409_binder6":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null},"BTK_8FD9_patch3_ac_helix_9526409_binder7":{"batch":"final10","holo_status":"ok","apo_status":"ok","holo_DELTA_TOTAL":207.9031892799958,"apo_DELTA_TOTAL":3055.984326720005,"holo_minus_apo_DELTA_TOTAL":-2848.081137440009,"holo_VDWAALS":139.70689999999996,"holo_EEL":234.54609999999957,"holo_EGB":-151.9993999999997,"holo_ESURF":-14.350410719999992,"holo_DELTA_G_gas":374.2530000000006,"holo_DELTA_G_solv":-166.34981071999937,"apo_VDWAALS":2959.1705,"apo_EEL":297.70080000000144,"apo_EGB":-190.32290000000012,"apo_ESURF":-10.564073280000002,"apo_DELTA_G_gas":3256.8713000000043,"apo_DELTA_G_solv":-200.8869732799999,"holo_minus_apo_VDWAALS":-2819.4636,"holo_minus_apo_EEL":-63.15470000000187,"holo_minus_apo_EGB":38.32350000000042,"holo_minus_apo_ESURF":-3.78633743999999,"holo_minus_apo_DELTA_G_gas":-2882.6183000000037,"holo_minus_apo_DELTA_G_solv":34.537162560000525},"BTK_8FD9_patch3_ac_helix_9526409_binder8":{"batch":"others","holo_status":"missing","apo_status":"missing","holo_DELTA_TOTAL":null,"apo_DELTA_TOTAL":null,"holo_minus_apo_DELTA_TOTAL":null,"holo_minus_apo_VDWAALS":null,"holo_minus_apo_EEL":null,"holo_minus_apo_EGB":null,"holo_minus_apo_ESURF":null,"holo_minus_apo_DELTA_G_gas":null,"holo_minus_apo_DELTA_G_solv":null}};
+const ABMER_FINAL10 = AMBER_METRICS;
+
+// ── Table columns ─────────────────────────────────────────────────────
+const COLS = [
+  {key:'design_id', label:'Design', type:'string'},
+  {key:'source_round', label:'Source', type:'string'},
+  {key:'recommendation', label:'Recommendation', type:'string'},
+  {key:'delta_iptm', label:'&Delta;iPTM', type:'number'},
+  {key:'iptm_holo', label:'KD Holo iPTM', type:'number'},
+  {key:'iptm_apo', label:'KD Apo iPTM', type:'number'},
+  {key:'fl_holo_ab_iptm', label:'FL Holo A-B', type:'number'},
+  {key:'fl_apo_ab_iptm', label:'FL Apo A-B', type:'number'},
+  {key:'fl_holo_minus_apo_ab_iptm', label:'FL H-A &Delta;', type:'number'},
+  {key:'fl_holo_iptm', label:'FL Holo Global', type:'number'},
+  {key:'fl_apo_iptm', label:'FL Apo Global', type:'number'},
+  {key:'mint_self_score', label:'MINT Self', type:'number'},
+  {key:'boltz_iptm', label:'Boltz iPTM', type:'number'},
+  {key:'dG_REU', label:'dG (REU)', type:'number'},
+  {key:'amber_holo_delta_total', label:'Amber Total Holo', type:'number'},
+  {key:'amber_apo_delta_total', label:'Amber Total Apo', type:'number'},
+  {key:'amber_holo_minus_apo_delta_total', label:'Amber Total H-A', type:'number'},
+  {key:'amber_holo_esurf', label:'Amber ESURF Holo', type:'number'},
+  {key:'amber_apo_esurf', label:'Amber ESURF Apo', type:'number'},
+  {key:'amber_holo_minus_apo_esurf', label:'Amber ESURF H-A', type:'number'},
+  {key:'amber_holo_minus_apo_vdwaals', label:'Amber vdW H-A', type:'number'},
+  {key:'amber_holo_minus_apo_eel', label:'Amber EEL H-A', type:'number'},
+  {key:'amber_holo_minus_apo_egb', label:'Amber EGB H-A', type:'number'},
+  {key:'amber_holo_minus_apo_gas', label:'Amber Gas H-A', type:'number'},
+  {key:'amber_holo_minus_apo_solv', label:'Amber Solv H-A', type:'number'},
+  {key:'selectivity_ratio', label:'Sel. Ratio', type:'number'},
+  {key:'hotspot_hit_count', label:'Hotspots', type:'number'},
+  {key:'iplDDT_10A', label:'iplDDT', type:'number'},
+  {key:'H3_avg_pLDDT', label:'H3 pLDDT', type:'number'},
+  {key:'dSASA_A2', label:'dSASA', type:'number'},
+  {key:'strong_ligand_selective', label:'Strong Sel.', type:'bool'},
+  {key:'is_cluster_rep', label:'Cluster Rep', type:'bool'},
+  {key:'patch', label:'Patch', type:'string'},
+  {key:'cluster_id', label:'Cluster', type:'number'},
+];
+
+let sortCol = 'delta_iptm', sortAsc = false;
+let viewerHolo = null, viewerApo = null, viewerFL = null, viewerPyro = null;
+let currentDesign = null;
+let clickedHolo = {}, clickedApo = {}, clickedFL = {}, clickedPyro = {};
+let CIF_CACHE = null;
+let FL_CIF_CACHE = null;
+let STRUCTURE_META = null;
+let PDB_CACHE = {};
+let flCifLoading = false;
+let structureMetaLoading = false;
+let viewersInitialized = false;
+let cifLoading = false;
+const SEL = new Set(SELECTED_TEST_IDS);
+let contactsVisible = false;
+let structureLabelsVisible = true;
+let designList = []; // ordered list for flipping
+
+// ── Flip through structures ──────────────────────────────────────────
+function flipStructure(dir) {
+  if (!designList.length) return;
+  let idx = designList.indexOf(currentDesign);
+  if (idx < 0) idx = 0;
+  else idx = (idx + dir + designList.length) % designList.length;
+  const id = designList[idx];
+  document.getElementById('structureSelect').value = id;
+  loadStructure(id);
+  updateFlipIdx();
+}
+
+function updateFlipIdx() {
+  const idx = designList.indexOf(currentDesign);
+  const el = document.getElementById('flipIdx');
+  if (el && idx >= 0) el.textContent = (idx + 1) + ' / ' + designList.length;
+  else if (el) el.textContent = '';
+}
+
+// ── Show all interface contacts ──────────────────────────────────────
+function toggleContacts() {
+  contactsVisible = !contactsVisible;
+  const btn = document.getElementById('contactsBtn');
+  btn.textContent = contactsVisible ? 'Hide Contacts' : 'Show Contacts';
+  btn.style.background = contactsVisible ? 'var(--accent)' : 'var(--bg3)';
+  btn.style.color = contactsVisible ? 'var(--bg)' : 'var(--text2)';
+  recolorBoth();
+}
+
+function toggleStructureLabels() {
+  structureLabelsVisible = !structureLabelsVisible;
+  const btn = document.getElementById('labelsBtn');
+  btn.textContent = structureLabelsVisible ? 'Hide Labels' : 'Show Labels';
+  btn.style.background = structureLabelsVisible ? 'var(--accent)' : 'var(--bg3)';
+  btn.style.color = structureLabelsVisible ? 'var(--bg)' : 'var(--text2)';
+  recolorBoth();
+}
+
+function showContactResidues(viewer, mode) {
+  if (!contactsVisible) return;
+  const model = viewer.getModel(0);
+  if (!model) return;
+  const atoms = model.selectedAtoms({});
+  const CUTOFF = 5.0;
+
+  // Get chain A and chain B atoms (non-het only)
+  const chainA = atoms.filter(a => a.chain === 'A' && !a.hetflag);
+  const chainB = atoms.filter(a => a.chain === 'B' && !a.hetflag);
+
+  // Build spatial index for chain B using grid cells
+  const contactA = new Set();
+  const contactB = new Set();
+
+  // Simple distance check (optimized with early exit per residue)
+  const bByResi = {};
+  chainB.forEach(a => {
+    if (!bByResi[a.resi]) bByResi[a.resi] = [];
+    bByResi[a.resi].push(a);
+  });
+
+  const aByResi = {};
+  chainA.forEach(a => {
+    if (!aByResi[a.resi]) aByResi[a.resi] = [];
+    aByResi[a.resi].push(a);
+  });
+
+  for (const [resiA, atomsA] of Object.entries(aByResi)) {
+    let found = false;
+    for (const aA of atomsA) {
+      if (found) break;
+      for (const [resiB, atomsB] of Object.entries(bByResi)) {
+        if (found) break;
+        for (const aB of atomsB) {
+          const dx = aA.x - aB.x, dy = aA.y - aB.y, dz = aA.z - aB.z;
+          if (dx*dx + dy*dy + dz*dz <= CUTOFF * CUTOFF) {
+            contactA.add(parseInt(resiA));
+            contactB.add(parseInt(resiB));
+            found = true;
+            break;
+          }
+        }
+      }
+    }
+  }
+  // Also check B->A for residues we missed
+  for (const [resiB, atomsB] of Object.entries(bByResi)) {
+    if (contactB.has(parseInt(resiB))) continue;
+    let found = false;
+    for (const aB of atomsB) {
+      if (found) break;
+      for (const [resiA, atomsA] of Object.entries(aByResi)) {
+        if (found) break;
+        for (const aA of atomsA) {
+          const dx = aA.x - aB.x, dy = aA.y - aB.y, dz = aA.z - aB.z;
+          if (dx*dx + dy*dy + dz*dz <= CUTOFF * CUTOFF) {
+            contactA.add(parseInt(resiA));
+            contactB.add(parseInt(resiB));
+            found = true;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // Style contact residues as sticks + labels
+  contactA.forEach(r => {
+    viewer.addStyle({chain: 'A', resi: r}, {stick: {radius: 0.13, color: '#facc15'}});
+  });
+  contactB.forEach(r => {
+    viewer.addStyle({chain: 'B', resi: r}, {stick: {radius: 0.13, color: '#facc15'}});
+  });
+
+  if (!structureLabelsVisible) return;
+
+  // Add labels for CA atoms at interface
+  const caAtoms = model.selectedAtoms({atom: 'CA'});
+  const aa3to1 = {ALA:'A',ARG:'R',ASN:'N',ASP:'D',CYS:'C',GLN:'Q',GLU:'E',GLY:'G',HIS:'H',ILE:'I',LEU:'L',LYS:'K',MET:'M',PHE:'F',PRO:'P',SER:'S',THR:'T',TRP:'W',TYR:'Y',VAL:'V'};
+  caAtoms.forEach(a => {
+    const resi = a.resi;
+    const isContact = (a.chain === 'A' && contactA.has(resi)) || (a.chain === 'B' && contactB.has(resi));
+    if (isContact) {
+      const aa1 = aa3to1[a.resn] || a.resn;
+      viewer.addLabel(aa1 + resi, {
+        position: {x: a.x, y: a.y, z: a.z},
+        backgroundColor: a.chain === 'A' ? 'rgba(56,189,248,0.85)' : 'rgba(74,222,128,0.85)',
+        fontColor: '#0f172a', fontSize: 10, padding: 2, borderRadius: 3,
+        showBackground: true
+      });
+    }
+  });
+}
+
+// Keyboard navigation for structure viewer
+document.addEventListener('keydown', function(e) {
+  // Only respond if structure tab is visible
+  const structTab = document.getElementById('tab-structure');
+  if (!structTab || !structTab.classList.contains('active')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); flipStructure(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); flipStructure(1); }
+  else if (e.key === 'c' || e.key === 'C') { toggleContacts(); }
+});
+
+// ── Selection / FASTA download ────────────────────────────────────────
+function updateSelUI() {
+  const n = SEL.size;
+  document.getElementById('selCnt').textContent = n ? n + ' selected' : '';
+  document.getElementById('dlFasta').style.display = n ? 'inline-block' : 'none';
+  document.getElementById('clrSel').style.display = n ? 'inline-block' : 'none';
+  document.querySelectorAll('.sel-cb').forEach(cb => { cb.checked = SEL.has(cb.dataset.id); });
+}
+
+function toggleSel(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (SEL.has(id)) SEL.delete(id); else SEL.add(id);
+  updateSelUI();
+}
+
+function toggleSelAll(ev) {
+  ev.stopPropagation();
+  const cbs = document.querySelectorAll('.sel-cb');
+  const allChecked = cbs.length > 0 && Array.from(cbs).every(cb => SEL.has(cb.dataset.id));
+  if (allChecked) {
+    cbs.forEach(cb => SEL.delete(cb.dataset.id));
+  } else {
+    cbs.forEach(cb => SEL.add(cb.dataset.id));
+  }
+  updateSelUI();
+}
+
+function clearSelection() {
+  SEL.clear();
+  updateSelUI();
+}
+
+function downloadFasta() {
+  if (!SEL.size) return;
+  let fa = '';
+  SEL.forEach(id => {
+    const d = DATA.find(x => x.design_id === id);
+    if (d && d.sequence) fa += '>' + id + '\n' + d.sequence + '\n';
+  });
+  const blob = new Blob([fa], {type: 'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'btk_round011_selected_' + SEL.size + '.fasta';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  // Find the matching tab button by text/data
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.getAttribute('data-tab') === tabId) t.classList.add('active');
+  });
+  if (tabId === 'structure' && !viewersInitialized) initViewers();
+}
+
+// ── Table ─────────────────────────────────────────────────────────────
+function initTable() {
+  const header = document.getElementById('tableHeader');
+  header.innerHTML = '<th style="width:32px;"><input type="checkbox" id="selAll" onclick="toggleSelAll(event)" title="Select all visible"></th>' +
+    COLS.map(c =>
+    `<th data-col="${c.key}" onclick="sortTable('${c.key}')">${c.label}<span class="sort-arrow" id="sort-${c.key}"></span></th>`
+  ).join('');
+  const patchSel = document.getElementById('filterPatch');
+  const patches = [...new Set(DATA.map(d => d.patch).filter(Boolean))].sort();
+  patchSel.innerHTML = '<option value="">All Patches</option>' +
+    patches.map(p => `<option value="${p}">${p}</option>`).join('');
+  const sel = document.getElementById('filterCluster');
+  CLUSTERS.sort((a,b) => b.best_delta_iptm - a.best_delta_iptm).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.cluster_id;
+    opt.textContent = `Cluster ${c.cluster_id} (${c.size} designs)`;
+    sel.appendChild(opt);
+  });
+  renderTable(DATA);
+}
+
+function filterTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const patch = document.getElementById('filterPatch').value;
+  const cluster = document.getElementById('filterCluster').value;
+  const repsOnly = document.getElementById('filterRepsOnly').checked;
+  const strongSel = document.getElementById('filterStrongSel').checked;
+  let filtered = DATA.filter(d => {
+    if (search && !d.design_id.toLowerCase().includes(search)) return false;
+    if (patch && d.patch !== patch) return false;
+    if (cluster && d.cluster_id != cluster) return false;
+    if (repsOnly && !d.is_cluster_rep) return false;
+    if (strongSel && !d.strong_ligand_selective) return false;
+    return true;
+  });
+  
+  // Color-code FL A-B iPTM cells
+  document.querySelectorAll('#tableBody tr').forEach(tr => {
+    const cells = tr.querySelectorAll('td');
+    cells.forEach(td => {
+      const colIdx = td.cellIndex;
+      const th = document.querySelectorAll('#tableHeader th')[colIdx];
+      if (!th) return;
+      const key = th.dataset.col;
+      if (key === 'fl_ab_iptm') {
+        const v = parseFloat(td.textContent);
+        if (!isNaN(v)) {
+          if (v >= 0.5) td.style.color = '#4ade80';
+          else if (v >= 0.3) td.style.color = '#fb923c';
+          else td.style.color = '#f87171';
+          td.style.fontWeight = '600';
+        }
+      }
+    });
+  });
+  document.getElementById('filterCount').textContent = `${filtered.length} / ${DATA.length}`;
+  renderTable(filtered);
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = false; }
+  document.querySelectorAll('.sort-arrow').forEach(s => s.textContent = '');
+  document.getElementById('sort-' + col).textContent = sortAsc ? ' \u25B2' : ' \u25BC';
+  filterTable();
+}
+
+function renderTable(data) {
+  data.sort((a, b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (va == null) return 1; if (vb == null) return -1;
+    if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? va - vb : vb - va;
+  });
+  document.getElementById('tableBody').innerHTML = data.map(d => {
+    const rowClasses = [];
+    if (d.is_cluster_rep) rowClasses.push('cluster-rep');
+    if (STARRED_IDS.has(d.design_id)) rowClasses.push('final10-star');
+    const cls = rowClasses.join(' ');
+    const chk = SEL.has(d.design_id) ? 'checked' : '';
+    return `<tr class="${cls}" onclick="selectDesign('${d.design_id}')" style="cursor:pointer;">` +
+      `<td onclick="event.stopPropagation()"><input type="checkbox" class="sel-cb" data-id="${d.design_id}" ${chk} onchange="toggleSel('${d.design_id}', event)"></td>` +
+      COLS.map(c => {
+        let v = d[c.key];
+        if (v == null) return '<td>-</td>';
+        if (c.type === 'bool') return `<td><span class="badge ${v ? 'badge-pass' : 'badge-fail'}">${v ? 'Pass' : 'Fail'}</span></td>`;
+        if (c.type === 'number' && typeof v === 'number') {
+          const dec = c.key.startsWith('amber_') || ['dG_REU','dSASA_A2'].includes(c.key) ? 1 : ['hotspot_hit_count','cluster_id','cluster_size'].includes(c.key) ? 0 : c.key === 'mint_self_score' ? 3 : 2;
+          let style = '';
+          if (c.key.startsWith('amber_holo_minus_apo_')) {
+            style = v < 0 ? ' style="color:#4ade80;font-weight:600;"' : ' style="color:#f87171;font-weight:600;"';
+          } else if (['fl_holo_ab_iptm','fl_apo_ab_iptm'].includes(c.key)) {
+            if (v >= 0.5) style = ' style="color:#4ade80;font-weight:600;"';
+            else if (v >= 0.3) style = ' style="color:#fb923c;font-weight:600;"';
+            else style = ' style="color:#f87171;font-weight:600;"';
+          } else if (c.key === 'fl_holo_minus_apo_ab_iptm') {
+            style = v >= 0 ? ' style="color:#4ade80;font-weight:600;"' : ' style="color:#f87171;font-weight:600;"';
+          }
+          return `<td${style}>${v.toFixed(dec)}</td>`;
+        }
+        if (c.key === 'design_id') {
+          const star = STARRED_IDS.has(d.design_id) ? '<span class="star-marker" title="Final 10 starred">*</span> ' : '';
+          return `<td style="color:var(--accent);font-weight:500;">${star}${v.replace('BTK_8FD9_','')}</td>`;
+        }
+        return `<td>${v}</td>`;
+      }).join('') + '</tr>';
+  }).join('');
+}
+
+function fmtSelectedMetric(v, decimals = 2) {
+  if (v == null || v === '' || Number.isNaN(Number(v))) return '-';
+  return Number(v).toFixed(decimals);
+}
+
+function contactBadge(v) {
+  if (v == null) return '-';
+  return `<span class="badge ${v ? 'badge-pass' : 'badge-fail'}">${v ? 'Pass' : 'Fail'}</span>`;
+}
+
+function renderSelectedTestSet() {
+  const body = document.getElementById('selectedTestBody');
+  if (!body) return;
+  let found = 0;
+  body.innerHTML = SELECTED_TEST_IDS.map((id, idx) => {
+    const d = DATA.find(x => x.design_id === id);
+    const abmer = ABMER_FINAL10[id] || {};
+    if (!d) {
+      return `<tr class="final10-star"><td>${idx + 1}</td><td><span class="star-marker" title="Final 10 starred">*</span></td><td><code>${id}</code></td><td colspan="16"><span class="badge badge-fail">Missing from dashboard DATA</span></td></tr>`;
+    }
+    found += 1;
+    const rowClasses = [];
+    if (d.is_cluster_rep) rowClasses.push('cluster-rep');
+    rowClasses.push('final10-star');
+    const rowClass = rowClasses.length ? ` class="${rowClasses.join(' ')}"` : '';
+    return `<tr${rowClass} style="cursor:pointer;" onclick="selectDesign('${d.design_id}')">` +
+      `<td>${idx + 1}</td>` +
+      `<td><span class="star-marker" title="Final 10 starred">*</span></td>` +
+      `<td style="color:var(--accent);font-weight:500;">${d.design_id.replace('BTK_8FD9_','')}</td>` +
+      `<td>${d.source_round || '-'}</td>` +
+      `<td>${d.recommendation || '-'}</td>` +
+      `<td>${d.patch || '-'}</td>` +
+      `<td>${fmtSelectedMetric(d.iptm_holo)}</td>` +
+      `<td>${fmtSelectedMetric(d.iptm_apo)}</td>` +
+      `<td>${fmtSelectedMetric(d.delta_iptm)}</td>` +
+      `<td>${fmtSelectedMetric(d.fl_holo_ab_iptm)}</td>` +
+      `<td>${fmtSelectedMetric(d.fl_holo_iptm)}</td>` +
+      `<td>${contactBadge(d.fl_contact_consistency_pass)}</td>` +
+      `<td>${fmtSelectedMetric(d.boltz_iptm, 3)}</td>` +
+      `<td>${fmtSelectedMetric(d.mint_self_score, 3)}</td>` +
+      `<td>${fmtSelectedMetric(d.dG_REU, 1)}</td>` +
+      `<td>${fmtSelectedMetric(abmer.holo_DELTA_TOTAL, 1)}</td>` +
+      `<td>${fmtSelectedMetric(abmer.apo_DELTA_TOTAL, 1)}</td>` +
+      `<td>${fmtSelectedMetric(abmer.holo_minus_apo_DELTA_TOTAL, 1)}</td>` +
+      `<td onclick="event.stopPropagation()"><button class="copy-btn" onclick="selectDesign('${d.design_id}')">View</button></td>` +
+      `</tr>`;
+  }).join('');
+  const count = document.getElementById('selectedTestCount');
+  if (count) count.textContent = `${found} / ${SELECTED_TEST_IDS.length} final-10 designs found in dashboard DATA; all are starred and pre-selected`;
+}
+
+// ── Structure viewer ──────────────────────────────────────────────────
+function selectDesign(designId) {
+  currentDesign = designId;
+  switchTab('structure');
+  if (viewersInitialized) {
+    document.getElementById('structureSelect').value = designId;
+  }
+  loadStructure(designId);
+}
+
+function initViewers() {
+  if (viewersInitialized) return;
+  viewersInitialized = true;
+  // Populate dropdown and design list for flipping
+  const sel = document.getElementById('structureSelect');
+  designList = DATA.map(d => d.design_id);
+  DATA.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.design_id;
+    const flHoloTag = d.fl_holo_ab_iptm != null ? ` FLh=${d.fl_holo_ab_iptm.toFixed(2)}` : '';
+    const flApoTag = d.fl_apo_ab_iptm != null ? ` FLa=${d.fl_apo_ab_iptm.toFixed(2)}` : '';
+    const starTag = STARRED_IDS.has(d.design_id) ? '* ' : '';
+    opt.textContent = starTag + d.design_id.replace('BTK_8FD9_','') + ` (dIPTM=${(d.delta_iptm||0).toFixed(2)}${flHoloTag}${flApoTag})`;
+    sel.appendChild(opt);
+  });
+  if (currentDesign) {
+    sel.value = currentDesign;
+  }
+}
+
+async function loadCifData() {
+  if (CIF_CACHE) return CIF_CACHE;
+  if (cifLoading) {
+    // Wait for the existing fetch to finish
+    return new Promise(resolve => {
+      const check = setInterval(() => {
+        if (CIF_CACHE) { clearInterval(check); resolve(CIF_CACHE); }
+      }, 100);
+    });
+  }
+  cifLoading = true;
+  try {
+    const resp = await fetch(`btk_cif_data.json?v=${ASSET_VERSION}`, {cache: 'no-store'});
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    CIF_CACHE = await resp.json();
+    return CIF_CACHE;
+  } catch(e) {
+    cifLoading = false;
+    document.getElementById('structureLoading').innerHTML =
+      `<div style="color:var(--red);">Failed to load structure data: ${e.message}<br>
+       The CIF data file (24 MB) may still be loading. Try again in a moment.</div>`;
+    throw e;
+  }
+}
+
+
+async function loadFlCifData() {
+  if (FL_CIF_CACHE) return FL_CIF_CACHE;
+  if (flCifLoading) {
+    return new Promise(resolve => {
+      const check = setInterval(() => {
+        if (FL_CIF_CACHE) { clearInterval(check); resolve(FL_CIF_CACHE); }
+      }, 100);
+    });
+  }
+  flCifLoading = true;
+  try {
+    const resp = await fetch(`btk_fl_cif_data.json?v=${ASSET_VERSION}`, {cache: 'no-store'});
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    FL_CIF_CACHE = await resp.json();
+    return FL_CIF_CACHE;
+  } catch(e) {
+    flCifLoading = false;
+    console.warn('FL CIF load failed:', e);
+    return null;
+  }
+}
+
+async function loadStructureMeta() {
+  if (STRUCTURE_META) return STRUCTURE_META;
+  if (structureMetaLoading) {
+    return new Promise(resolve => {
+      const check = setInterval(() => {
+        if (STRUCTURE_META) { clearInterval(check); resolve(STRUCTURE_META); }
+      }, 100);
+    });
+  }
+  structureMetaLoading = true;
+  try {
+    const resp = await fetch(`btk_structure_metadata.json?v=${ASSET_VERSION}`, {cache: 'no-store'});
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    STRUCTURE_META = await resp.json();
+    return STRUCTURE_META;
+  } catch(e) {
+    console.warn('Structure metadata load failed:', e);
+    STRUCTURE_META = {};
+    return STRUCTURE_META;
+  }
+}
+
+function getStructureMeta(designId) {
+  return (STRUCTURE_META && STRUCTURE_META[designId]) || {};
+}
+
+async function loadPyrosettaPdb(designId) {
+  const meta = getStructureMeta(designId);
+  const url = meta.pyrosetta_relaxed_pdb_url || '';
+  if (!url) return null;
+  if (PDB_CACHE[url]) return PDB_CACHE[url];
+  const resp = await fetch(`${url}?v=${ASSET_VERSION}`, {cache: 'no-store'});
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  PDB_CACHE[url] = await resp.text();
+  return PDB_CACHE[url];
+}
+
+function hotspotResiduesForMode(designId, mode, hitsOnly=false) {
+  const meta = getStructureMeta(designId);
+  const key = hitsOnly
+    ? (mode === 'fl' ? 'fl_hit_resi' : 'kd_hit_resi')
+    : (mode === 'fl' ? 'fl_hotspot_resi' : 'kd_hotspot_resi');
+  const values = Array.isArray(meta[key]) ? meta[key].map(Number).filter(Number.isFinite) : [];
+  if (values.length) return values;
+  if (hitsOnly) return [];
+  return mode === 'fl' ? HOTSPOT_RESI.map(r => r + 388) : HOTSPOT_RESI;
+}
+
+function missingStructure(viewer, label) {
+  viewer.removeAllModels();
+  viewer.removeAllLabels();
+  viewer.addLabel(label + ' structure not bundled', {
+    position: {x: 0, y: 0, z: 0},
+    backgroundColor: 'rgba(15,23,42,0.95)',
+    fontColor: '#f87171',
+    fontSize: 14,
+    padding: 6,
+    showBackground: true
+  });
+  viewer.render();
+}
+
+function addHotspotStyles(viewer, mode) {
+  const designId = currentDesign;
+  if (!designId) return;
+  const hotspots = hotspotResiduesForMode(designId, mode, false);
+  const hits = new Set(hotspotResiduesForMode(designId, mode, true));
+  if (!hotspots.length) return;
+
+  hotspots.forEach(resi => {
+    const isHit = hits.has(resi);
+    viewer.addStyle({chain: 'A', resi}, {
+      cartoon: {color: isHit ? '#facc15' : '#f97316'},
+      stick: {colorscheme: 'Jmol', radius: isHit ? 0.18 : 0.12}
+    });
+    viewer.addStyle({chain: 'A', resi, atom: 'CA'}, {
+      sphere: {color: isHit ? '#facc15' : '#fb923c', radius: isHit ? 0.45 : 0.3}
+    });
+  });
+
+  const labelResis = hits.size ? Array.from(hits) : hotspots;
+  addResidueLabels(viewer, labelResis, hits);
+}
+
+function addResidueLabels(viewer, resis, hits) {
+  if (!structureLabelsVisible) return;
+  const model = viewer.getModel(0);
+  if (!model) return;
+  const wanted = new Set(resis.map(Number));
+  const aa3to1 = {ALA:'A',ARG:'R',ASN:'N',ASP:'D',CYS:'C',GLN:'Q',GLU:'E',GLY:'G',HIS:'H',ILE:'I',LEU:'L',LYS:'K',MET:'M',PHE:'F',PRO:'P',SER:'S',THR:'T',TRP:'W',TYR:'Y',VAL:'V'};
+  model.selectedAtoms({chain: 'A', atom: 'CA'}).forEach(a => {
+    if (!wanted.has(a.resi)) return;
+    const isHit = hits.has(a.resi);
+    const aa1 = aa3to1[a.resn] || a.resn;
+    viewer.addLabel(aa1 + a.resi, {
+      position: {x: a.x, y: a.y, z: a.z},
+      backgroundColor: isHit ? 'rgba(250,204,21,0.9)' : 'rgba(249,115,22,0.82)',
+      fontColor: '#0f172a',
+      fontSize: isHit ? 11 : 9,
+      padding: 2,
+      borderColor: isHit ? '#fef08a' : '#fed7aa',
+      borderThickness: 1,
+      showBackground: true
+    });
+  });
+}
+
+async function loadStructure(designId) {
+  if (!designId) return;
+  currentDesign = designId;
+  clickedHolo = {};
+  clickedApo = {};
+  clickedFL = {};
+  clickedPyro = {};
+
+  // Show loading
+  document.getElementById('structureLoading').style.display = 'block';
+  document.getElementById('viewerSide').style.display = 'none';
+
+  // Show info
+  const d = DATA.find(x => x.design_id === designId);
+  if (d) {
+    document.getElementById('designInfo').style.display = 'block';
+    showDesignInfo(d);
+  }
+
+  let cifs;
+  try {
+    cifs = await loadCifData();
+  } catch(e) {
+    return; // Error already shown by loadCifData
+  }
+  await loadStructureMeta();
+  const holoCif = cifs.holo[designId];
+  const apoCif = cifs.apo[designId];
+
+  document.getElementById('structureLoading').style.display = 'none';
+  document.getElementById('viewModeToggle').style.display = 'flex';
+  document.getElementById('viewerSide').style.display = 'grid';
+  setViewMode(currentViewMode);
+
+  // Create or reset viewers — container must be visible before createViewer
+  if (viewerHolo) { viewerHolo.removeAllModels(); viewerHolo.removeAllLabels(); }
+  else { viewerHolo = $3Dmol.createViewer(document.getElementById('viewerHolo'), {backgroundColor: '#1e293b'}); }
+
+  if (viewerApo) { viewerApo.removeAllModels(); viewerApo.removeAllLabels(); }
+  else { viewerApo = $3Dmol.createViewer(document.getElementById('viewerApo'), {backgroundColor: '#1e293b'}); }
+
+  if (holoCif) {
+    viewerHolo.addModel(holoCif, 'cif');
+    setupClickHandler(viewerHolo, clickedHolo, 'holo');
+    colorViewer(viewerHolo, 'holo');
+    viewerHolo.zoomTo();
+    viewerHolo.render();
+  } else {
+    missingStructure(viewerHolo, 'KD holo');
+  }
+  if (apoCif) {
+    viewerApo.addModel(apoCif, 'cif');
+    setupClickHandler(viewerApo, clickedApo, 'apo');
+    colorViewer(viewerApo, 'apo');
+    viewerApo.zoomTo();
+    viewerApo.render();
+  } else {
+    missingStructure(viewerApo, 'KD apo');
+  }
+
+  // Full-length BTK viewer
+  if (viewerFL) { viewerFL.removeAllModels(); viewerFL.removeAllLabels(); }
+  else { viewerFL = $3Dmol.createViewer(document.getElementById('viewerFL'), {backgroundColor: '#1e293b'}); }
+
+  try {
+    const flCifs = await loadFlCifData();
+    if (flCifs) {
+      const flCif = flCifs[designId];
+      if (flCif) {
+        viewerFL.addModel(flCif, 'cif');
+        setupClickHandler(viewerFL, clickedFL, 'fl');
+        colorViewer(viewerFL, 'fl');
+        viewerFL.zoomTo();
+        viewerFL.render();
+      } else {
+        missingStructure(viewerFL, 'Full-length holo');
+      }
+    } else {
+      missingStructure(viewerFL, 'Full-length holo');
+    }
+  } catch(e) {
+    console.warn('FL viewer error:', e);
+    missingStructure(viewerFL, 'Full-length holo');
+  }
+
+  // PyRosetta relaxed holo viewer, when exported under reports/structure_exports
+  if (viewerPyro) { viewerPyro.removeAllModels(); viewerPyro.removeAllLabels(); }
+  else { viewerPyro = $3Dmol.createViewer(document.getElementById('viewerPyro'), {backgroundColor: '#1e293b'}); }
+
+  try {
+    const pyroPdb = await loadPyrosettaPdb(designId);
+    if (pyroPdb) {
+      viewerPyro.addModel(pyroPdb, 'pdb');
+      setupClickHandler(viewerPyro, clickedPyro, 'pyro');
+      colorViewer(viewerPyro, 'pyro');
+      viewerPyro.zoomTo();
+      viewerPyro.render();
+    } else {
+      missingStructure(viewerPyro, 'PyRosetta relaxed holo');
+    }
+  } catch(e) {
+    console.warn('PyRosetta viewer error:', e);
+    missingStructure(viewerPyro, 'PyRosetta relaxed holo');
+  }
+
+  // Ensure dropdown reflects current selection
+  if (viewersInitialized) {
+    document.getElementById('structureSelect').value = designId;
+  }
+  updateFlipIdx();
+}
+
+function setupClickHandler(viewer, clickState, mode) {
+  viewer.setClickable({}, true, function(atom, vwr) {
+    if (!atom) return;
+    const key = atom.chain + '_' + atom.resi;
+    const info = clickState[key];
+    if (!info) {
+      clickState[key] = {state: 1, x: atom.x, y: atom.y, z: atom.z, resn: atom.resn, resi: atom.resi, chain: atom.chain};
+      vwr.addStyle({chain: atom.chain, resi: atom.resi}, {stick: {radius: 0.15}});
+    } else if (info.state === 1) {
+      info.state = 2;
+      info.x = atom.x; info.y = atom.y; info.z = atom.z;
+      if (structureLabelsVisible) {
+        vwr.addLabel(atom.resn + ' ' + atom.resi + ' (' + atom.chain + ')', {
+          position: {x: atom.x, y: atom.y, z: atom.z},
+          backgroundColor: 'rgba(30,41,59,0.9)',
+          fontColor: '#e2e8f0', fontSize: 13, fontOpacity: 1,
+          borderColor: '#38bdf8', borderThickness: 1, padding: 4, showBackground: true
+        });
+      }
+    } else {
+      delete clickState[key];
+      colorViewer(vwr, mode);
+    }
+    vwr.render();
+  });
+}
+
+function colorViewer(viewer, mode) {
+  const scheme = document.getElementById('colorScheme').value;
+  viewer.removeAllLabels();
+
+  if (scheme === 'chain') {
+    viewer.setStyle({}, {cartoon: {color: '#64748b'}});
+    if (mode === 'fl') {
+      // Full-length: Chain A = BTK (purple), Chain B = Nanobody (green), Chain C = Ligand
+      viewer.setStyle({chain: 'A'}, {cartoon: {color: '#a78bfa'}});
+      viewer.setStyle({chain: 'B'}, {cartoon: {color: '#4ade80'}});
+      viewer.setStyle({chain: 'C'}, {stick: {colorscheme: 'Jmol', radius: 0.25}, sphere: {colorscheme: 'Jmol', radius: 0.5}});
+    } else {
+      // Chain A = BTK (blue), Chain B = Nanobody (green)
+      viewer.setStyle({chain: 'A'}, {cartoon: {color: '#38bdf8'}});
+      viewer.setStyle({chain: 'B'}, {cartoon: {color: '#4ade80'}});
+      if (mode === 'holo' || mode === 'pyro') {
+        // Chain C = Ligand (yellow spheres)
+        viewer.setStyle({chain: 'C'}, {stick: {colorscheme: 'Jmol', radius: 0.25}, sphere: {colorscheme: 'Jmol', radius: 0.5}});
+      }
+    }
+  } else if (scheme === 'plddt') {
+    viewer.setStyle({}, {cartoon: {colorscheme: {prop: 'b', gradient: new $3Dmol.Gradient.RWB(50, 90)}}});
+    if (mode === 'holo' || mode === 'fl' || mode === 'pyro') {
+      viewer.setStyle({chain: 'C'}, {stick: {colorscheme: 'Jmol', radius: 0.25}, sphere: {colorscheme: 'Jmol', radius: 0.5}});
+    }
+  } else if (scheme === 'ss') {
+    viewer.setStyle({}, {cartoon: {colorscheme: 'ssJmol'}});
+    if (mode === 'holo' || mode === 'fl' || mode === 'pyro') {
+      viewer.setStyle({chain: 'C'}, {stick: {colorscheme: 'Jmol', radius: 0.25}, sphere: {colorscheme: 'Jmol', radius: 0.5}});
+    }
+  }
+
+  addHotspotStyles(viewer, mode);
+
+  // Reapply clicked sticks/labels
+  const clickState = mode === 'holo' ? clickedHolo : (mode === 'apo' ? clickedApo : (mode === 'fl' ? clickedFL : clickedPyro));
+  Object.entries(clickState).forEach(([key, info]) => {
+    if (info.state >= 1) viewer.addStyle({chain: info.chain, resi: info.resi}, {stick: {radius: 0.15}});
+    if (info.state >= 2 && structureLabelsVisible) {
+      viewer.addLabel(info.resn + ' ' + info.resi + ' (' + info.chain + ')', {
+        position: {x: info.x, y: info.y, z: info.z},
+        backgroundColor: 'rgba(30,41,59,0.9)', fontColor: '#e2e8f0', fontSize: 13,
+        fontOpacity: 1, borderColor: '#38bdf8', borderThickness: 1, padding: 4, showBackground: true
+      });
+    }
+  });
+  // Show interface contacts if toggled on
+  showContactResidues(viewer, mode);
+  viewer.render();
+}
+
+let currentViewMode = 'holo-fl';
+
+function setViewMode(mode) {
+  currentViewMode = mode;
+  document.querySelectorAll('#viewModeToggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const side = document.getElementById('viewerSide');
+  const panelHolo = document.getElementById('panelHolo');
+  const panelApo = document.getElementById('panelApo');
+  const panelFL = document.getElementById('panelFL');
+  const panelPyro = document.getElementById('panelPyro');
+  if (mode === 'holo-fl') {
+    side.style.gridTemplateColumns = '1fr 1fr';
+    panelHolo.style.display = ''; panelApo.style.display = 'none'; panelFL.style.display = ''; panelPyro.style.display = 'none';
+  } else if (mode === 'holo-apo') {
+    side.style.gridTemplateColumns = '1fr 1fr';
+    panelHolo.style.display = ''; panelApo.style.display = ''; panelFL.style.display = 'none'; panelPyro.style.display = 'none';
+  } else if (mode === 'all-relaxed') {
+    side.style.gridTemplateColumns = '1fr 1fr';
+    panelHolo.style.display = ''; panelApo.style.display = ''; panelFL.style.display = ''; panelPyro.style.display = '';
+  } else {
+    side.style.gridTemplateColumns = '1fr 1fr 1fr';
+    panelHolo.style.display = ''; panelApo.style.display = ''; panelFL.style.display = ''; panelPyro.style.display = 'none';
+  }
+  // Resize viewers after layout change
+  setTimeout(() => {
+    if (viewerHolo) viewerHolo.resize();
+    if (viewerApo) viewerApo.resize();
+    if (viewerFL) viewerFL.resize();
+    if (viewerPyro) viewerPyro.resize();
+  }, 100);
+}
+
+function recolorBoth() {
+  if (viewerHolo) { colorViewer(viewerHolo, 'holo'); viewerHolo.render(); }
+  if (viewerApo) { colorViewer(viewerApo, 'apo'); viewerApo.render(); }
+  if (viewerFL) { colorViewer(viewerFL, 'fl'); viewerFL.render(); }
+  if (viewerPyro) { colorViewer(viewerPyro, 'pyro'); viewerPyro.render(); }
+}
+
+function showDesignInfo(d) {
+  const metrics = [
+    ['&Delta;iPTM', d.delta_iptm], ['Holo iPTM', d.iptm_holo], ['Apo iPTM', d.iptm_apo],
+    ['MINT Self', d.mint_self_score], ['Boltz iPTM', d.boltz_iptm],
+    ['dG (REU)', d.dG_REU], ['iplDDT', d.iplDDT_10A], ['H3 pLDDT', d.H3_avg_pLDDT],
+    ['Selectivity Ratio', d.selectivity_ratio],
+    ['Hotspot Contacts', d.hotspot_hit_count],
+    ['dSASA', d.dSASA_A2],
+    ['FL Holo BTK-Nb iPTM', d.fl_holo_ab_iptm],
+    ['FL Apo BTK-Nb iPTM', d.fl_apo_ab_iptm],
+    ['FL Holo-Apo BTK-Nb Delta', d.fl_holo_minus_apo_ab_iptm],
+    ['FL Holo Global iPTM', d.fl_holo_iptm],
+    ['FL Apo Global iPTM', d.fl_apo_iptm],
+    ['FL Holo BTK-Ligand iPTM', d.fl_holo_ac_iptm],
+    ['Strong Selective', d.strong_ligand_selective ? 'Yes' : 'No'],
+    ['Cluster', d.cluster_id + ' (' + d.cluster_size + ' members)'],
+    ['Patch', d.patch], ['Net Charge', d.net_charge],
+  ];
+  let html = metrics.map(([l,v]) =>
+    `<div class="metric"><div class="mlabel">${l}</div><div class="mvalue">${v != null ? (typeof v === 'number' ? v.toFixed(3) : v) : '-'}</div></div>`
+  ).join('');
+  if (d.hotspot_hit_residues) {
+    html += `<div class="metric" style="grid-column:span 2;"><div class="mlabel">Hotspot Residues</div><div class="mvalue">${d.hotspot_hit_residues}</div></div>`;
+  }
+  document.getElementById('designMetrics').innerHTML = html;
+
+  // Show sequence with CDR highlighting
+  const seq = d.sequence;
+  if (seq) {
+    // CDR annotation: find CDRs in VHH sequence
+    // CDR1: between SCAASG and WFRQ (positions ~27-35)
+    // CDR2: after EREFL (positions ~50-58)
+    // CDR3: between YYC and WGQGTLVTVSS
+    let seqHtml = highlightCDRs(seq);
+    document.getElementById('seqDisplay').innerHTML = seqHtml;
+    document.getElementById('seqDisplay').style.display = 'block';
+  }
+}
+
+function highlightCDRs(seq) {
+  // Find CDR boundaries
+  let cdr1s = -1, cdr1e = -1, cdr2s = -1, cdr2e = -1, cdr3s = -1, cdr3e = -1;
+  
+  // CDR1: after SCAASG, before WFRQ
+  let m1s = seq.indexOf('SCAASG');
+  let m1e = seq.indexOf('WFRQ');
+  if (m1s >= 0 && m1e >= 0) { cdr1s = m1s + 6; cdr1e = m1e; }
+  
+  // CDR2: after EREFL, ends before YNADSVKG
+  let m2s = seq.indexOf('EREFL');
+  let m2e = seq.indexOf('YNADSVKG');
+  if (m2s >= 0 && m2e >= 0) { cdr2s = m2s + 5; cdr2e = m2e; }
+  
+  // CDR3: after YYC, before WGQGTLVTVSS
+  let m3s = seq.lastIndexOf('YYC');
+  let m3e = seq.indexOf('WGQGTLVTVSS');
+  if (m3s >= 0 && m3e >= 0) { cdr3s = m3s + 3; cdr3e = m3e; }
+
+  // Build annotated sequence
+  let parts = [];
+  let i = 0;
+  let regions = [];
+  if (cdr1s >= 0) regions.push([cdr1s, cdr1e, 'cdr1']);
+  if (cdr2s >= 0) regions.push([cdr2s, cdr2e, 'cdr2']);
+  if (cdr3s >= 0) regions.push([cdr3s, cdr3e, 'cdr3']);
+  regions.sort((a,b) => a[0] - b[0]);
+  
+  for (const [s, e, cls] of regions) {
+    if (i < s) parts.push(seq.slice(i, s));
+    parts.push(`<span class="${cls}">${seq.slice(s, e)}</span>`);
+    i = e;
+  }
+  if (i < seq.length) parts.push(seq.slice(i));
+  
+  return parts.join('') + '<br><span style="font-size:0.75rem;color:var(--text2);"><span class="cdr1">CDR1</span> <span class="cdr2">CDR2</span> <span class="cdr3">CDR3</span></span>';
+}
+
+function copySequence(el) {
+  const d = DATA.find(x => x.design_id === currentDesign);
+  if (d && d.sequence) {
+    navigator.clipboard.writeText(d.sequence).then(() => {
+      el.textContent = 'Copied!';
+      setTimeout(() => el.textContent = 'Copy Sequence', 1500);
+    }).catch(() => {
+      // Fallback for non-HTTPS contexts
+      const ta = document.createElement('textarea');
+      ta.value = d.sequence; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      el.textContent = 'Copied!';
+      setTimeout(() => el.textContent = 'Copy Sequence', 1500);
+    });
+  }
+}
+
+// ── Clusters ──────────────────────────────────────────────────────────
+function initClusters() {
+  const grid = document.getElementById('clusterGrid');
+  CLUSTERS.sort((a,b) => b.best_delta_iptm - a.best_delta_iptm);
+  grid.innerHTML = CLUSTERS.map(c => `
+    <div class="cluster-card" onclick="selectDesign('${c.rep_id}')">
+      <div class="cid">Cluster ${c.cluster_id} &middot; ${c.size} design${c.size>1?'s':''}</div>
+      <div class="rep">${c.rep_id.replace('BTK_8FD9_','')}</div>
+      <div class="metrics">
+        &Delta;iPTM: ${c.best_delta_iptm.toFixed(3)} (best) / ${c.mean_delta_iptm.toFixed(3)} (mean)<br>
+        MINT: ${c.best_mint.toFixed(3)} &middot; Boltz: ${c.mean_boltz.toFixed(3)}<br>
+        Hotspot: ${c.avg_hotspot.toFixed(1)} avg &middot; dG: ${c.best_dG.toFixed(1)} (best)
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Hotspots ──────────────────────────────────────────────────────────
+function initHotspots() {
+  const bars = document.getElementById('hotspotBars');
+  const maxFreq = Math.max(...Object.values(HOTSPOT_FREQ));
+  const sorted = Object.entries(HOTSPOT_FREQ).sort((a,b) => b[1] - a[1]);
+  bars.innerHTML = sorted.map(([res, freq]) => {
+    const pct = (freq / maxFreq) * 100;
+    const hue = Math.round(120 * (freq / maxFreq));
+    return `<div class="bar" style="height:${pct}%;background:hsl(${hue},70%,55%);flex:1;">
+      <div class="bar-value">${freq}</div><div class="bar-label">${res}</div></div>`;
+  }).join('');
+  const grid = document.getElementById('hotspotGrid');
+  grid.innerHTML = sorted.map(([res, freq]) => {
+    const pct = freq / LEGACY_HOTSPOT_N_DESIGNS * 100;
+    const hue = Math.round(120 * (pct / 100));
+    return `<div class="hotspot-cell" style="background:hsla(${hue},70%,55%,0.2);border:1px solid hsla(${hue},70%,55%,0.5);">
+      <div style="font-size:1.1rem;">${res}</div><div style="font-size:0.75rem;color:var(--text2);">${freq} (${pct.toFixed(0)}%)</div></div>`;
+  }).join('');
+}
+
+// ── Pipeline ──────────────────────────────────────────────────────────
+function initPipeline() {
+  const stages = [
+    ['Stage 0: All candidates', TALLIES.stage0_all_metrics],
+    ['Stage 1: Basic filters (iPTM, pLDDT)', TALLIES.stage1_basic_filters],
+    ['Stage 2: Confident (multi-seed, Boltz)', TALLIES.stage2_confident],
+    ['Stage 3: Ligand-selective (holo > apo)', TALLIES.stage3_ligand_selective_pass],
+    ['Stage 4: Diverse (clustering)', TALLIES.stage4_diverse],
+    ['Stage 5: Developability', TALLIES.stage5_developability_pass],
+  ];
+  const maxCount = stages[0][1];
+  document.getElementById('pipelineStages').innerHTML = stages.map(([name, count]) => {
+    const pct = (count / maxCount) * 100;
+    return `<div class="pipeline-stage">
+      <div class="stage-name">${name}</div>
+      <div class="stage-bar"><div class="stage-fill" style="width:${pct}%;"></div></div>
+      <div class="stage-count">${count}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+
+// Merge full-length holo and apo metrics into DATA
+const FL_HOLO_METRICS = {"BTK_8FD9_patch1_clobe_1664236_binder6": {"fl_holo_ab_iptm": 0.65, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.14, "fl_holo_iptm": 0.72}, "BTK_8FD9_patch1_clobe_7681861_binder0": {"fl_holo_ab_iptm": 0.41, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.46, "fl_holo_iptm": 0.53}, "BTK_8FD9_patch1_clobe_7681861_binder2": {"fl_holo_ab_iptm": 0.44, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.43, "fl_holo_iptm": 0.56}, "BTK_8FD9_patch1_clobe_7681861_binder3": {"fl_holo_ab_iptm": 0.64, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.18999999999999995, "fl_holo_iptm": 0.7}, "BTK_8FD9_patch1_clobe_8202816_binder0": {"fl_holo_ab_iptm": 0.28, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.5599999999999999, "fl_holo_iptm": 0.49}, "BTK_8FD9_patch1_clobe_8202816_binder2": {"fl_holo_ab_iptm": 0.52, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.33999999999999997, "fl_holo_iptm": 0.62}, "BTK_8FD9_patch1_clobe_8202816_binder6": {"fl_holo_ab_iptm": 0.58, "fl_holo_ac_iptm": 0.97, "fl_holo_delta_vs_kd": -0.28, "fl_holo_iptm": 0.67}, "BTK_8FD9_patch1_clobe_9774831_binder3": {"fl_holo_ab_iptm": 0.52, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.27, "fl_holo_iptm": 0.61}, "BTK_8FD9_patch3_ac_helix_1927450_binder0": {"fl_holo_ab_iptm": 0.2, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.73, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_1927450_binder1": {"fl_holo_ab_iptm": 0.26, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.67, "fl_holo_iptm": 0.49}, "BTK_8FD9_patch3_ac_helix_1927450_binder2": {"fl_holo_ab_iptm": 0.17, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.76, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_1927450_binder3": {"fl_holo_ab_iptm": 0.16, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.77, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_1927450_binder4": {"fl_holo_ab_iptm": 0.23, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7000000000000001, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_1927450_binder5": {"fl_holo_ab_iptm": 0.17, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7699999999999999, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_1927450_binder6": {"fl_holo_ab_iptm": 0.18, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.75, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_1927450_binder7": {"fl_holo_ab_iptm": 0.2, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.73, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_1927450_binder8": {"fl_holo_ab_iptm": 0.17, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7699999999999999, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_1927450_binder9": {"fl_holo_ab_iptm": 0.25, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.68, "fl_holo_iptm": 0.49}, "BTK_8FD9_patch3_ac_helix_3500658_binder1": {"fl_holo_ab_iptm": 0.16, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.64, "fl_holo_iptm": 0.45}, "BTK_8FD9_patch3_ac_helix_3500658_binder2": {"fl_holo_ab_iptm": 0.16, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.63, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_3500658_binder7": {"fl_holo_ab_iptm": 0.13, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.65, "fl_holo_iptm": 0.45}, "BTK_8FD9_patch3_ac_helix_5617637_binder2": {"fl_holo_ab_iptm": 0.25, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.65, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_6251264_binder5": {"fl_holo_ab_iptm": 0.18, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.6100000000000001, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8077961_binder0": {"fl_holo_ab_iptm": 0.15, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.78, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8077961_binder1": {"fl_holo_ab_iptm": 0.19, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.74, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8077961_binder2": {"fl_holo_ab_iptm": 0.23, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.6900000000000001, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8077961_binder3": {"fl_holo_ab_iptm": 0.2, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.71, "fl_holo_iptm": 0.45}, "BTK_8FD9_patch3_ac_helix_8077961_binder4": {"fl_holo_ab_iptm": 0.19, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.72, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_8077961_binder5": {"fl_holo_ab_iptm": 0.23, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.6900000000000001, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8077961_binder6": {"fl_holo_ab_iptm": 0.26, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.67, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8077961_binder7": {"fl_holo_ab_iptm": 0.12, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.79, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_8829653_binder1": {"fl_holo_ab_iptm": 0.77, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.13, "fl_holo_iptm": 0.81}, "BTK_8FD9_patch3_ac_helix_9181205_binder1": {"fl_holo_ab_iptm": 0.23, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7000000000000001, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_9181205_binder4": {"fl_holo_ab_iptm": 0.22, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7000000000000001, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_9181205_binder5": {"fl_holo_ab_iptm": 0.27, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.66, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_9181205_binder6": {"fl_holo_ab_iptm": 0.23, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7000000000000001, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_9181205_binder7": {"fl_holo_ab_iptm": 0.27, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.52, "fl_holo_iptm": 0.49}, "BTK_8FD9_patch3_ac_helix_9526409_binder1": {"fl_holo_ab_iptm": 0.23, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.7000000000000001, "fl_holo_iptm": 0.47}, "BTK_8FD9_patch3_ac_helix_9526409_binder2": {"fl_holo_ab_iptm": 0.16, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.77, "fl_holo_iptm": 0.48}, "BTK_8FD9_patch3_ac_helix_9526409_binder6": {"fl_holo_ab_iptm": 0.19, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.74, "fl_holo_iptm": 0.46}, "BTK_8FD9_patch3_ac_helix_9526409_binder7": {"fl_holo_ab_iptm": 0.83, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.020000000000000018, "fl_holo_iptm": 0.7}, "BTK_8FD9_patch3_ac_helix_9526409_binder8": {"fl_holo_ab_iptm": 0.19, "fl_holo_ac_iptm": 0.96, "fl_holo_delta_vs_kd": -0.6299999999999999, "fl_holo_iptm": 0.48}};
+const FL_APO_METRICS = {};
+DATA.forEach(d => {
+  const holo = FL_HOLO_METRICS[d.design_id];
+  const apo = FL_APO_METRICS[d.design_id];
+  d.fl_holo_iptm = holo ? holo.fl_holo_iptm : (d.fl_holo_iptm != null ? d.fl_holo_iptm : null);
+  d.fl_holo_ab_iptm = holo ? holo.fl_holo_ab_iptm : (d.fl_holo_ab_iptm != null ? d.fl_holo_ab_iptm : null);
+  d.fl_holo_ac_iptm = holo ? holo.fl_holo_ac_iptm : (d.fl_holo_ac_iptm != null ? d.fl_holo_ac_iptm : null);
+  d.fl_holo_delta_vs_kd = holo ? holo.fl_holo_delta_vs_kd : (d.fl_holo_delta_vs_kd != null ? d.fl_holo_delta_vs_kd : null);
+  d.fl_apo_iptm = apo ? apo.fl_apo_iptm : (d.fl_apo_iptm != null ? d.fl_apo_iptm : null);
+  d.fl_apo_ab_iptm = apo ? apo.fl_apo_ab_iptm : (d.fl_apo_ab_iptm != null ? d.fl_apo_ab_iptm : null);
+  d.fl_holo_minus_apo_ab_iptm =
+    d.fl_holo_ab_iptm != null && d.fl_apo_ab_iptm != null
+      ? d.fl_holo_ab_iptm - d.fl_apo_ab_iptm
+      : null;
+
+  // Legacy aliases used by existing viewer labels and older dashboard links.
+  d.fl_iptm = d.fl_holo_iptm;
+  d.fl_ab_iptm = d.fl_holo_ab_iptm;
+  d.fl_ac_iptm = d.fl_holo_ac_iptm;
+  d.fl_delta = d.fl_holo_delta_vs_kd;
+});
+  DATA.forEach(d => {
+    const amber = AMBER_METRICS[d.design_id];
+    d.amber_holo_delta_total = amber ? amber.holo_DELTA_TOTAL : null;
+    d.amber_apo_delta_total = amber ? amber.apo_DELTA_TOTAL : null;
+    d.amber_holo_minus_apo_delta_total = amber ? amber.holo_minus_apo_DELTA_TOTAL : null;
+    d.amber_holo_esurf = amber ? amber.holo_ESURF : null;
+    d.amber_apo_esurf = amber ? amber.apo_ESURF : null;
+    d.amber_holo_minus_apo_vdwaals = amber ? amber.holo_minus_apo_VDWAALS : null;
+    d.amber_holo_minus_apo_eel = amber ? amber.holo_minus_apo_EEL : null;
+    d.amber_holo_minus_apo_egb = amber ? amber.holo_minus_apo_EGB : null;
+    d.amber_holo_minus_apo_esurf = amber ? amber.holo_minus_apo_ESURF : null;
+    d.amber_holo_minus_apo_gas = amber ? amber.holo_minus_apo_DELTA_G_gas : null;
+    d.amber_holo_minus_apo_solv = amber ? amber.holo_minus_apo_DELTA_G_solv : null;
+  });
+  renderSelectedTestSet();
+  initTable(); initClusters(); initHotspots(); initPipeline(); filterTable();
+  document.getElementById('sort-delta_iptm').textContent = ' \u25BC';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "study_id": "btk_8fd9_xqq_clobe_e3b_sgd",
+  "status": "user_authorized_ligand_conditioned_e3b_campaign",
+  "panel_authorized": true,
+  "purpose": "Matched BTK 8FD9+XQQ holo OOB versus E3-B SGD VHH trajectories, with automatic official AF3 kinase-domain holo then apo confirmation for E3-B candidates.",
+  "fixed_inputs": {
+    "target_name": "BTK_8FD9_chain_A_holo",
+    "target_sequence": "MEIDPKDLTFLKELGTGQFGVVKYGKWRGQYDVAIRMIREGSMSEDEFIEEAKVMMNLSHEKLVQLYGVCTKQRPIFIITEYMANGCLLNYLREMRHRFQTQQLLEMCKDVCEAMEYLESKQFLHRDLAARNCLVNDQGVVKVSDFGMTRYVLDDEYTSSTGSKFPVKWASPEVLMYSKFSSKSDIWAFGVLMWEIYSLGKMPYERFTNSETAEHIAQGLRLPRPHLASERVYTIMYSCWHEKADERPSFKILLSNILDVMDEESHHHHHH",
+    "ligand": {"id": "L", "ccd": ["XQQ"], "role": "holo_context_only_not_contact_epitope"},
+    "binder_name": "btk_vhh_cdr123_len122",
+    "binder_prompt_runtime": "EVQLVESGGGLVQPGGSLRLSCAASG#########WFRQAPGKEREF###########NADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYC################WGQGTLVTVSS",
+    "is_antibody": true,
+    "hotspot_source_pdb_residues": [555, 566, 567, 569, 570, 573, 603, 607, 608, 611, 613, 615],
+    "hotspot_target_positions_1based": [161, 172, 173, 175, 176, 179, 209, 213, 214, 217, 219, 221]
+  },
+  "objective": {"optimizer": "sgd", "e3b_weight": 0.5, "e3b_num_contacts": 2, "e3b_contact_cutoff_angstrom": 15.0},
+  "arms": ["oob", "e3b"],
+  "seeds": [7421, 7422, 7423, 7424, 7425, 7426, 7427, 7428, 7429, 7430, 7431, 7432, 7433, 7434, 7435],
+  "runtime": {"batch_size": 1, "panel_h200_workers": 3, "panel_time_limit": "12:00:00", "tutorial_steps": 150, "use_scaling_critics": false, "deterministic_controls": {"python_hash_seed": 0, "cublas_workspace_config": ":4096:8", "tf32": false, "torch_deterministic_algorithms": true}},
+  "af3_confirmation": {"enabled": true, "generator_min_btk_vhh_distogram_iptm_proxy": 0.75, "minimum_holo_iptm": 0.80, "minimum_c_lobe_hotspot_hits": 2, "holo_template": "/home/eqk3/MDK_mber/BTK/handoff/templates/btk_holo_full_pipeline_template.json", "apo_template": "/home/eqk3/MDK_mber/BTK/handoff/templates/btk_apo_template.json", "model_seed": 817950683, "hotspot_sequence_positions_1based": [161, 172, 173, 175, 176, 179, 209, 213, 214, 217, 219, 221], "hotspot_contact_cutoff_angstrom": 5.0}
+}

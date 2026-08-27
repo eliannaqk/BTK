@@ -1,0 +1,19 @@
+{
+  "dialect": "alphafold3",
+  "version": 4,
+  "name": "btk_apo_template",
+  "sequences": [
+    {
+      "proteinChain": {
+        "name": "target",
+        "sequence": "MEIDPKDLTFLKELGTGQFGVVKYGKWRGQYDVAIRMIREGSMSEDEFIEEAKVMMNLSHEKLVQLYGVCTKQRPIFIITEYMANGCLLNYLREMRHRFQTQQLLEMCKDVCEAMEYLESKQFLHRDLAARNCLVNDQGVVKVSDFGMTRYVLDDEYTSSTGSKFPVKWASPEVLMYSKFSSKSDIWAFGVLMWEIYSLGKMPYERFTNSETAEHIAQGLRLPRPHLASERVYTIMYSCWHEKADERPSFKILLSNILDVMDEESHHHHHH"
+      }
+    },
+    {
+      "proteinChain": {
+        "name": "binder",
+        "sequence": "VVHPLACEHOLDER"
+      }
+    }
+  ]
+}

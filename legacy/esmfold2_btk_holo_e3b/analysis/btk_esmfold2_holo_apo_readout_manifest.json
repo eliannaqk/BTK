@@ -1,0 +1,30 @@
+[
+  {
+    "target_id": "btk_vhh7424_holo",
+    "label": "BTK 8FD9 kinase domain + XQQ + E3-B VHH seed 7424",
+    "af3_input_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/holo/input/btk_holo_e3b_holo/btk_holo_e3b_holo_btk_holo_e3b_seed7424/btk_holo_e3b_holo_btk_holo_e3b_seed7424.json",
+    "af3_summary_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/holo/output/btk_holo_e3b_holo_btk_holo_e3b_seed7424/btk_holo_e3b_holo_btk_holo_e3b_seed7424_summary_confidences.json",
+    "af3_confidences_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/holo/output/btk_holo_e3b_holo_btk_holo_e3b_seed7424/btk_holo_e3b_holo_btk_holo_e3b_seed7424_confidences.json"
+  },
+  {
+    "target_id": "btk_vhh7424_apo",
+    "label": "BTK kinase domain + E3-B VHH seed 7424",
+    "af3_input_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/apo/input/btk_holo_e3b_apo/btk_holo_e3b_apo_btk_holo_e3b_seed7424/btk_holo_e3b_apo_btk_holo_e3b_seed7424.json",
+    "af3_summary_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/apo/output/btk_holo_e3b_apo_btk_holo_e3b_seed7424/btk_holo_e3b_apo_btk_holo_e3b_seed7424_summary_confidences.json",
+    "af3_confidences_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/apo/output/btk_holo_e3b_apo_btk_holo_e3b_seed7424/btk_holo_e3b_apo_btk_holo_e3b_seed7424_confidences.json"
+  },
+  {
+    "target_id": "btk_vhh7432_holo",
+    "label": "BTK 8FD9 kinase domain + XQQ + E3-B VHH seed 7432",
+    "af3_input_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/holo/input/btk_holo_e3b_holo/btk_holo_e3b_holo_btk_holo_e3b_seed7432/btk_holo_e3b_holo_btk_holo_e3b_seed7432.json",
+    "af3_summary_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/holo/output/btk_holo_e3b_holo_btk_holo_e3b_seed7432/btk_holo_e3b_holo_btk_holo_e3b_seed7432_summary_confidences.json",
+    "af3_confidences_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/holo/output/btk_holo_e3b_holo_btk_holo_e3b_seed7432/btk_holo_e3b_holo_btk_holo_e3b_seed7432_confidences.json"
+  },
+  {
+    "target_id": "btk_vhh7432_apo",
+    "label": "BTK kinase domain + E3-B VHH seed 7432",
+    "af3_input_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/apo/input/btk_holo_e3b_apo/btk_holo_e3b_apo_btk_holo_e3b_seed7432/btk_holo_e3b_apo_btk_holo_e3b_seed7432.json",
+    "af3_summary_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/apo/output/btk_holo_e3b_apo_btk_holo_e3b_seed7432/btk_holo_e3b_apo_btk_holo_e3b_seed7432_summary_confidences.json",
+    "af3_confidences_json": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_8fd9_xqq_clobe_e3b_sgd_20260719T151443Z/af3_confirmation/apo/output/btk_holo_e3b_apo_btk_holo_e3b_seed7432/btk_holo_e3b_apo_btk_holo_e3b_seed7432_confidences.json"
+  }
+]

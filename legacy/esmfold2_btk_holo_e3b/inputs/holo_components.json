@@ -1,0 +1,41 @@
+{
+  "schema": "btk_esmfold2_holo_components_v1",
+  "status": "staged_not_yet_consumable_by_current_two_chain_runner",
+  "purpose": "Input contract for ligand-conditioned BTK kinase-domain VHH design.",
+  "component_order_required_for_experimental_overlay": [
+    {
+      "id": "A",
+      "type": "ProteinInput",
+      "role": "fixed_btk_kinase_target_and_only_epitope_source",
+      "sequence_fasta": "btk_8fd9_chain_a.fasta",
+      "pdb_chain": "A",
+      "pdb_residue_range": "395-665",
+      "length": 271
+    },
+    {
+      "id": "L",
+      "type": "LigandInput",
+      "role": "fixed_holo_context_not_an_epitope",
+      "ccd": ["XQQ"],
+      "compound": "acalabrutinib",
+      "covalent_bond_specified": false,
+      "note": "Use the ESMFold2 CCD definition; the 8FD9 ligand CIF is downstream AF3/structural provenance, not an ESMFold2 coordinate template."
+    },
+    {
+      "id": "B",
+      "type": "ProteinInput_with_soft_CDR_residue_types",
+      "role": "mutable_vhh_binder",
+      "prompt_fasta": "vhh_cdr_prompt.fasta",
+      "length": 122,
+      "must_be_last": true
+    }
+  ],
+  "mask_policy": {
+    "btk_target_mask": "component A tokens only",
+    "ligand_mask": "component L tokens only",
+    "binder_mask": "component B tokens only",
+    "e3b_hotspot_mask": "component A positions listed in c_lobe_hotspots.tsv",
+    "oob_inter_contact_target_mask": "component A tokens only",
+    "direct_ligand_contact_reward": false
+  }
+}

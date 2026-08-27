@@ -1,0 +1,394 @@
+{
+  "generated_at_local": "2026-06-13 12:19 EDT",
+  "campaigns": [
+    {
+      "label": "Broad C-lobe",
+      "job": "13342680 / btk_cfl",
+      "state": "TIMEOUT",
+      "accepted": 25,
+      "metrics": 854,
+      "best_iptm": 0.8112,
+      "best_design": "BTK_8FD9_patch1_clobe_flopt_4811893 binder4",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch1_clobe_flopt_20260530_flopt"
+    },
+    {
+      "label": "Broad patch3",
+      "job": "13342681 / btk_p3fl",
+      "state": "TIMEOUT",
+      "accepted": 51,
+      "metrics": 1403,
+      "best_iptm": 0.8216,
+      "best_design": "BTK_8FD9_patch3_ac_helix_flopt_8505141 binder6",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch3_ac_helix_flopt_lead9526409_20260530_flopt"
+    },
+    {
+      "label": "Compact C-lobe",
+      "job": "13380949 / btk_ci12",
+      "state": "TIMEOUT",
+      "accepted": 59,
+      "metrics": 1809,
+      "best_iptm": 0.8372,
+      "best_design": "BTK_8FD9_patch1_clobe_compact_ci125_9117997 binder2",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch1_clobe_compact_ci125_20260530_compact_ci"
+    },
+    {
+      "label": "Compact patch3",
+      "job": "13391257 / btk_ci05",
+      "state": "COMPLETED",
+      "accepted": 100,
+      "metrics": 1436,
+      "best_iptm": 0.8646,
+      "best_design": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278 binder1",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch3_ac_helix_compact_ci05_20260530_compact_ci05"
+    },
+    {
+      "label": "FLS C-lobe dev-clean",
+      "job": "13597852 / btk_flsv",
+      "state": "COMPLETED",
+      "accepted": 100,
+      "metrics": 676,
+      "best_iptm": 0.8328,
+      "best_design": "BTK_8FD9_patch1_clobe_flsurv_devclean_9515866 binder1",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch1_clobe_flsurv_devclean_20260601_flsurv_devclean"
+    },
+    {
+      "label": "FLS C-lobe dev-clean rerun",
+      "job": "13672108 / btk_fls2",
+      "state": "COMPLETED",
+      "accepted": 100,
+      "metrics": 632,
+      "best_iptm": 0.8203,
+      "best_design": "BTK_8FD9_patch1_clobe_flsurv_devclean_6836511 binder1",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch1_clobe_flsurv_devclean_20260602_flsurv_devclean_rerun"
+    },
+    {
+      "label": "Compact patch3 rerun",
+      "job": "13601560 / btk_p3r2",
+      "state": "TIMEOUT",
+      "accepted": 46,
+      "metrics": 1419,
+      "best_iptm": 0.8557,
+      "best_design": "BTK_8FD9_patch3_ac_helix_compact_ci05_3812959 binder7",
+      "root": "/home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch3_ac_helix_compact_ci05_20260601_p3ci05_rerun"
+    }
+  ],
+  "unique_accepted_count": 481,
+  "filtering": {
+    "round_id": "round_021",
+    "active_round_id": "round_022",
+    "round_status": "completed",
+    "design_count": 145,
+    "source_count": 246,
+    "pending_count": 0,
+    "processed_count": 480,
+    "updated_at": "2026-06-04T14:22:46.028626+00:00",
+    "stages": [
+      {
+        "name": "holo_cache",
+        "status": "completed",
+        "observed": 145,
+        "desired": 145
+      },
+      {
+        "name": "holo_infer",
+        "status": "completed",
+        "observed": 145,
+        "desired": 145
+      },
+      {
+        "name": "apo_cache",
+        "status": "completed",
+        "observed": 37,
+        "desired": 37
+      },
+      {
+        "name": "apo_infer",
+        "status": "completed",
+        "observed": 37,
+        "desired": 37
+      },
+      {
+        "name": "metrics",
+        "status": "completed",
+        "observed": 0,
+        "desired": 0
+      },
+      {
+        "name": "differential",
+        "status": "completed",
+        "observed": 0,
+        "desired": 0
+      },
+      {
+        "name": "filters",
+        "status": "completed",
+        "observed": 0,
+        "desired": 0
+      },
+      {
+        "name": "pyrosetta",
+        "status": "completed",
+        "observed": 145,
+        "desired": 145
+      },
+      {
+        "name": "boltz",
+        "status": "completed",
+        "observed": 1,
+        "desired": 1
+      },
+      {
+        "name": "mint_self",
+        "status": "completed",
+        "observed": 1,
+        "desired": 1
+      },
+      {
+        "name": "full_length_cache",
+        "status": "completed",
+        "observed": 1,
+        "desired": 1
+      },
+      {
+        "name": "full_length_infer",
+        "status": "completed",
+        "observed": 1,
+        "desired": 1
+      },
+      {
+        "name": "full_length_metrics",
+        "status": "completed",
+        "observed": 0,
+        "desired": 0
+      },
+      {
+        "name": "contact_consistency",
+        "status": "completed",
+        "observed": 0,
+        "desired": 0
+      }
+    ],
+    "af3_counts": {
+      "holo": {
+        "tasks": 145,
+        "staged_json": 145,
+        "cache_json": 145,
+        "summary_json": 145
+      },
+      "apo": {
+        "tasks": 37,
+        "staged_json": 37,
+        "cache_json": 37,
+        "summary_json": 37
+      },
+      "full_length": {
+        "tasks": 1,
+        "staged_json": 1,
+        "cache_json": 1,
+        "summary_json": 1
+      }
+    },
+    "filtered_final_count": 1,
+    "stage3_ligand_selective_count": 1,
+    "stage5_developability_count": 1,
+    "pyrosetta_count": 145,
+    "boltz_count": 1,
+    "mint_self_count": 1,
+    "holo_thresholds": {
+      "total": 145,
+      "present": 145,
+      "missing": 0,
+      "global_ge_0_8": 41,
+      "global_ge_0_75": 63,
+      "global_ge_0_7": 89,
+      "interface_ge_0_8": 30,
+      "interface_ge_0_75": 36,
+      "interface_ge_0_7": 47
+    },
+    "active_round": {
+      "round_id": "round_022",
+      "round_status": "running",
+      "design_count": 1,
+      "stages": [
+        {
+          "name": "holo_cache",
+          "status": "completed",
+          "observed": 1,
+          "desired": 1
+        },
+        {
+          "name": "holo_infer",
+          "status": "completed",
+          "observed": 1,
+          "desired": 1
+        },
+        {
+          "name": "apo_cache",
+          "status": "completed",
+          "observed": 0,
+          "desired": 0
+        },
+        {
+          "name": "apo_infer",
+          "status": "completed",
+          "observed": 0,
+          "desired": 0
+        },
+        {
+          "name": "filters",
+          "status": "completed",
+          "observed": 0,
+          "desired": 0
+        },
+        {
+          "name": "full_length_cache",
+          "status": "pending",
+          "observed": 0,
+          "desired": 1
+        },
+        {
+          "name": "full_length_infer",
+          "status": "pending",
+          "observed": 0,
+          "desired": 1
+        }
+      ],
+      "af3_counts": {
+        "holo": {
+          "tasks": 1,
+          "staged_json": 1,
+          "cache_json": 1,
+          "summary_json": 1
+        },
+        "apo": {
+          "tasks": 0,
+          "staged_json": 0,
+          "cache_json": 0,
+          "summary_json": 0
+        },
+        "full_length": {
+          "tasks": 1,
+          "staged_json": 1,
+          "cache_json": 0,
+          "summary_json": 0
+        }
+      },
+      "holo_thresholds": {
+        "total": 1,
+        "present": 1,
+        "missing": 0,
+        "global_ge_0_8": 0,
+        "global_ge_0_75": 0,
+        "global_ge_0_7": 0,
+        "interface_ge_0_8": 0,
+        "interface_ge_0_75": 0,
+        "interface_ge_0_7": 0
+      },
+      "filtered_final_count": 0,
+      "stage3_ligand_selective_count": 0,
+      "stage5_developability_count": 0
+    }
+  },
+  "top_accepted": [
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder1",
+      "source_iptm": 0.8646,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder4",
+      "source_iptm": 0.8633,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder9",
+      "source_iptm": 0.8627,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder5",
+      "source_iptm": 0.8599,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder3",
+      "source_iptm": 0.8588,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_3812959_binder7",
+      "source_iptm": 0.8557,
+      "campaign": "Compact patch3 rerun"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_3812959_binder4",
+      "source_iptm": 0.8556,
+      "campaign": "Compact patch3 rerun"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_3812959_binder2",
+      "source_iptm": 0.8552,
+      "campaign": "Compact patch3 rerun"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder2",
+      "source_iptm": 0.8551,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_3812959_binder9",
+      "source_iptm": 0.8532,
+      "campaign": "Compact patch3 rerun"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_3812959_binder1",
+      "source_iptm": 0.8528,
+      "campaign": "Compact patch3 rerun"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder8",
+      "source_iptm": 0.8526,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder0",
+      "source_iptm": 0.8523,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder6",
+      "source_iptm": 0.8522,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_2243278_binder7",
+      "source_iptm": 0.8519,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_9832530_binder0",
+      "source_iptm": 0.8472,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_1339389_binder8",
+      "source_iptm": 0.845,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_4735002_binder1",
+      "source_iptm": 0.8443,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_9832530_binder1",
+      "source_iptm": 0.8425,
+      "campaign": "Compact patch3"
+    },
+    {
+      "design_id": "BTK_8FD9_patch3_ac_helix_compact_ci05_4735002_binder8",
+      "source_iptm": 0.8407,
+      "campaign": "Compact patch3"
+    }
+  ]
+}

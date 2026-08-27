@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BTK nanobody filtering contract</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--line:#475569;--text:#e2e8f0;--muted:#94a3b8;--blue:#38bdf8;--green:#4ade80;--red:#f87171}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}.wrap{max-width:1150px;margin:auto;padding:28px}h1,h2{color:var(--blue)}a{color:var(--blue)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}.warn{border-left:5px solid var(--red)}.ok{border-left:5px solid var(--green)}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--blue)}code{background:#020617;padding:2px 5px;border-radius:4px}.muted{color:var(--muted)}
+  </style>
+</head>
+<body><main class="wrap">
+  <p><a href="index.html">&larr; Best-binder dashboard</a> &middot; <a href="btk_hotspot_designations.html">delta-SASA hotspot page</a></p>
+  <h1>Filtering contract: holo binding is only half the goal</h1>
+  <div class="card warn"><strong>No candidate in this website is experimentally proven to bind only TKI-bound BTK.</strong> A high holo iPTM is not sufficient. Apo exclusion and full-length compatibility are required, and computational confidence cannot prove non-binding.</div>
+  <h2>Required order</h2>
+  <table>
+    <thead><tr><th>Gate</th><th>Continue</th><th>Failure</th></tr></thead>
+    <tbody>
+      <tr><td>KD holo AF3</td><td>Target-A/binder-B chain-pair iPTM &ge; 0.80 and at least two intended epitope contacts</td><td>Weak or wrong interface</td></tr>
+      <tr><td>KD apo AF3</td><td>Apo iPTM &lt; 0.80 and <code>holo - apo &gt; 0.05</code></td><td>Apo &ge; 0.80 or delta &le; 0.05</td></tr>
+      <tr><td>Full-length holo AF3</td><td>Global and A-B iPTM &ge; 0.80, intended KD contacts retained, limited non-KD contacts</td><td>Occluded/lost interface or context shift</td></tr>
+      <tr><td>Full-length apo AF3</td><td>Lower than matched holo with a meaningful margin; required before ordering</td><td>High apo confidence, no separation, or missing result</td></tr>
+      <tr><td>Experiment</td><td>Holo binding and apo non-binding for both KD and full-length BTK under predeclared assay limits</td><td>Apo binding or loss of full-length holo binding</td></tr>
+    </tbody>
+  </table>
+  <h2>Current best panel</h2>
+  <div class="card ok">
+    <p><code>...1888480_binder0</code>: KD holo/apo 0.88/0.50, delta 0.38; full-length holo global/A-B 0.90/0.88; contact pass.</p>
+    <p><code>...1888480_binder1</code>: KD holo/apo 0.89/0.54, delta 0.35; full-length holo global/A-B 0.86/0.84; contact pass.</p>
+    <p><strong>Missing gate:</strong> the checked-in round-023 panel does not include matched full-length apo results for these two candidates.</p>
+  </div>
+  <h2>How to use the dashboard</h2>
+  <p>Filter jointly on source round, recommendation, KD holo, KD apo, delta iPTM, full-length A-B iPTM, and contact status. The 42 rows marked <em>Legacy final</em> passed an older five-stage pipeline; they should not be assumed to satisfy the current full-length holo/apo contract. Boltz, MINT, Rosetta, and MM/GBSA values are tie-breakers after the required AF3 state/context gates.</p>
+  <p class="muted">Canonical interface metric: AF3 <code>chain_pair_iptm[A][B]</code>. Ligand XQQ is component C and is excluded from this pair score. See the repository <code>docs/FILTERING.md</code> for the full reporting specification.</p>
+</main></body>
+</html>

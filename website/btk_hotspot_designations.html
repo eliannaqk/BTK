@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTK Hotspot Designations</title>
+<script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+<style>
+:root { --bg:#0f172a; --bg2:#1e293b; --bg3:#334155; --text:#e2e8f0; --text2:#94a3b8; --accent:#38bdf8; --green:#4ade80; --red:#f87171; --orange:#fb923c; --purple:#a78bfa; --border:#475569; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+.container { max-width:1500px; margin:0 auto; padding:20px; }
+h1 { font-size:1.8rem; margin-bottom:4px; }
+h2 { font-size:1.25rem; margin:0 0 12px; color:var(--accent); }
+h3 { font-size:1rem; margin:0 0 8px; }
+p { color:var(--text2); margin-bottom:12px; }
+ul { color:var(--text2); margin:8px 0 0 20px; }
+.section { margin-bottom:28px; }
+.grid { display:grid; gap:16px; }
+.grid-4 { grid-template-columns:repeat(4,1fr); }
+.grid-2 { grid-template-columns:repeat(2,1fr); }
+@media (max-width:1000px) { .grid-4,.grid-2 { grid-template-columns:1fr; } }
+.card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:18px; }
+.stat { text-align:center; }
+.stat .value { color:var(--accent); font-size:1.8rem; font-weight:700; }
+.stat .label { color:var(--text2); font-size:0.82rem; }
+table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+th,td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+th { background:var(--bg3); color:var(--text); position:sticky; top:0; }
+td { color:var(--text2); }
+.table-wrap { max-height:360px; overflow:auto; border:1px solid var(--border); border-radius:8px; }
+.viewer { width:100%; height:520px; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--bg); position:relative; }
+.viewer-small { height:460px; }
+.status { color:var(--orange); font-size:0.82rem; margin-top:8px; min-height:20px; }
+.nav { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 20px; }
+.btn { display:inline-block; padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg3); color:var(--text2); text-decoration:none; font-size:0.82rem; }
+.btn:hover { color:var(--bg); background:var(--accent); }
+.control-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+.control-row label { color:var(--text2); font-size:0.82rem; }
+.control-row select,.control-row button { padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg3); color:var(--text); font-size:0.82rem; }
+.control-row button.active { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+.legend { display:flex; gap:10px; flex-wrap:wrap; align-items:center; color:var(--text2); font-size:0.78rem; }
+.swatch { display:inline-block; width:10px; height:10px; border:1px solid rgba(255,255,255,0.35); border-radius:2px; margin-right:4px; }
+details.card summary { cursor:pointer; color:var(--accent); font-size:1.1rem; font-weight:700; margin-bottom:12px; }
+.callout { border-left:3px solid var(--orange); padding:10px 14px; background:rgba(251,146,60,0.08); border-radius:6px; }
+code { color:var(--green); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>BTK Hotspot Designations</h1>
+  <p>Updated 2026-06-03 19:07 EDT. This page tracks how the kinase-domain dSASA patches map into full-length BTK.</p>
+  <div class="nav">
+    <a class="btn" href="btk_nanobody_dashboard.html">Nanobody dashboard</a>
+    <a class="btn" href="full_length_dsasa/full_length_af3_dsasa.csv">Full-length dSASA CSV</a>
+    <a class="btn" href="full_length_dsasa/full_length_dsasa_summary.json">Full-length dSASA JSON</a>
+  </div>
+
+  <div class="section grid grid-4">
+    <div class="card stat"><div class="value">Complete</div><div class="label">Full-Length AF3 dSASA</div></div>
+    <div class="card stat"><div class="value">659</div><div class="label">Common residues analyzed</div></div>
+    <div class="card stat"><div class="value">17.532</div><div class="label">Apo-to-holo CA RMSD</div></div>
+    <div class="card stat"><div class="value">92</div><div class="label">Residues more exposed in holo</div></div>
+  </div>
+
+  <div class="section card">
+    <h2>Current Interpretation</h2>
+    <div class="callout">
+      <p>Patch 3 on the alphaC/HRD side gave excellent kinase-domain differential binding, but full-length AF3 validation has been weak for that class. The likely failure mode is not only sequence quality: the isolated kinase-domain structure exposes a ligand-sensitive surface that full-length BTK can occlude or reshape.</p>
+      <p>The C-lobe/full-length-survivor area is more compatible with full-length BTK, but it has produced lower selectivity and only sparse final yield. The next useful hotspot call should come from the full-length AF3 apo/holo dSASA comparison below, not only from the kinase-domain `8FD9` versus `1K2P` comparison.</p>
+    </div>
+  </div>
+
+  <div class="section card">
+    <h2>How New Patch Sets Are Generated</h2>
+    <div>Compute per-residue SASA on aligned full-length AF3 apo and holo chain A, then use dSASA_holo_minus_apo = holo SASA - apo SASA. Positive dSASA marks regions that become more exposed with acalabrutinib bound; negative dSASA marks regions that become less exposed. Algorithmic design patches are compact greedy clusters from residues with the largest dSASA differences, using holo CA coordinates and no transitive expansion.<ul><li><strong>Full-length kinase-domain drug-opened patches</strong>: Primary design candidates: kinase-domain surface regions that become more solvent exposed in full-length holo BTK than in full-length apo BTK. <code>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</code></li><li><strong>Full-length all-domain drug-opened patches</strong>: Survey set across the complete full-length BTK model; useful for seeing whether drug-induced openings are mostly kinase-domain-local or elsewhere in the protein. <code>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</code></li><li><strong>Full-length kinase-domain absolute-difference patches</strong>: Differential geometry candidates: kinase-domain regions with the largest absolute SASA change, including mixed surfaces where some residues open while neighbors close. <code>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</code></li><li><strong>Full-length drug-buried patches</strong>: Contrast/avoidance set: regions that are exposed in apo full-length BTK but become less exposed in the holo model. <code>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</code></li></ul></div>
+    <p>These are algorithmic hotspot designations, separate from the legacy hand-selected kinase-domain patches. The key signal is where full-length BTK changes solvent exposure between acalabrutinib-bound holo AF3 and apo AF3, so the new labels are meant to identify compact residue neighborhoods with the strongest drug-dependent dSASA differences.</p>
+  </div>
+
+  <div class="section card">
+    <h2>Algorithmic Full-Length dSASA Patch Sets</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Set</th><th>Cluster</th><th>N</th><th>Rank score</th><th>Total dSASA</th><th>Mean dSASA</th><th>dSASA range</th><th>Recommended hotspots</th><th>Rule</th></tr></thead>
+      <tbody><tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-01: MET489</td><td>6</td><td>287.86</td><td>287.86</td><td>47.98</td><td>13.97 to 110.15</td><td>A489,A490,A593,A487,A492,A484</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-02: TYR617</td><td>4</td><td>98.51</td><td>98.51</td><td>24.63</td><td>16.42 to 46.79</td><td>A617,A588,A624,A618</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-03: GLU444</td><td>2</td><td>68.98</td><td>68.98</td><td>34.49</td><td>25.69 to 43.29</td><td>A444,A448</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-04: TYR551</td><td>2</td><td>55.62</td><td>55.62</td><td>27.81</td><td>13.01 to 42.61</td><td>A551,A543</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-05: GLN496</td><td>2</td><td>29.11</td><td>29.11</td><td>14.55</td><td>10.3 to 18.81</td><td>A496,A497</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-06: GLN424</td><td>1</td><td>27.45</td><td>27.45</td><td>27.45</td><td>27.45 to 27.45</td><td>A424</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-07: LEU528</td><td>2</td><td>27.12</td><td>27.12</td><td>13.56</td><td>12.25 to 14.87</td><td>A528,A531</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain drug-opened patches</td><td>FL-KD-OPEN-08: PRO399</td><td>1</td><td>17.58</td><td>17.58</td><td>17.58</td><td>17.58 to 17.58</td><td>A399</td><td>Select residue id 391-659 with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-01: MET489</td><td>6</td><td>287.86</td><td>287.86</td><td>47.98</td><td>13.97 to 110.15</td><td>A489,A490,A593,A487,A492,A484</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-02: TYR617</td><td>4</td><td>98.51</td><td>98.51</td><td>24.63</td><td>16.42 to 46.79</td><td>A617,A588,A624,A618</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-03: LYS26</td><td>5</td><td>76.25</td><td>76.25</td><td>15.25</td><td>10.85 to 28.43</td><td>A26,A24,A27,A39,A15</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-04: GLU444</td><td>2</td><td>68.98</td><td>68.98</td><td>34.49</td><td>25.69 to 43.29</td><td>A444,A448</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-05: ASP107</td><td>3</td><td>68.51</td><td>68.51</td><td>22.84</td><td>16.83 to 33.7</td><td>A107,A161,A60</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-06: SER378</td><td>4</td><td>57.45</td><td>57.45</td><td>14.36</td><td>12.91 to 18.01</td><td>A378,A376,A380,A298</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-07: THR354</td><td>4</td><td>55.63</td><td>55.63</td><td>13.91</td><td>10.52 to 16.22</td><td>A354,A352,A273,A272</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length all-domain drug-opened patches</td><td>FL-ALL-OPEN-08: TYR551</td><td>2</td><td>55.62</td><td>55.62</td><td>27.81</td><td>13.01 to 42.61</td><td>A551,A543</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &gt;= +10.0 A^2 and holo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-01: HIS491</td><td>6</td><td>444.82</td><td>69.00</td><td>11.50</td><td>-120.38 to 110.15</td><td>A491,A489,A490,A488,A593,A487</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-02: TYR571</td><td>3</td><td>165.29</td><td>-165.29</td><td>-55.10</td><td>-82.62 to -20.79</td><td>A571,A572,A574</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-03: TYR551</td><td>4</td><td>119.62</td><td>-34.40</td><td>-8.60</td><td>-28.53 to 42.61</td><td>A551,A544,A413,A520</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-04: ASP639</td><td>2</td><td>102.22</td><td>-102.22</td><td>-51.11</td><td>-78.23 to -23.99</td><td>A639,A640</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-05: TYR617</td><td>2</td><td>72.29</td><td>21.29</td><td>10.64</td><td>-25.5 to 46.79</td><td>A617,A614</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-06: GLU444</td><td>2</td><td>68.98</td><td>68.98</td><td>34.49</td><td>25.69 to 43.29</td><td>A444,A448</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-07: LYS515</td><td>2</td><td>55.06</td><td>-55.06</td><td>-27.53</td><td>-28.42 to -26.64</td><td>A515,A516</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length kinase-domain absolute-difference patches</td><td>FL-KD-DIFF-08: GLU455</td><td>2</td><td>52.27</td><td>-52.27</td><td>-26.13</td><td>-30.79 to -21.48</td><td>A455,A456</td><td>Select residue id 391-659 with |dSASA_holo_minus_apo| &gt;= 20.0 A^2 and max(holo SASA, apo SASA) &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-01: LYS18</td><td>10</td><td>512.53</td><td>-512.53</td><td>-51.25</td><td>-102.68 to -20.79</td><td>A18,A571,A19,A572,A17,A16,A150,A21</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-02: MET89</td><td>10</td><td>380.52</td><td>-380.52</td><td>-38.05</td><td>-76.61 to -10.31</td><td>A89,A92,A94,A90,A93,A85,A95,A87</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-03: HIS491</td><td>3</td><td>197.95</td><td>-197.95</td><td>-65.98</td><td>-120.38 to -10.04</td><td>A491,A488,A494</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-04: ARG255</td><td>8</td><td>183.73</td><td>-183.73</td><td>-22.97</td><td>-43.9 to -11.02</td><td>A255,A213,A210,A211,A253,A216,A257,A234</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-05: ASP639</td><td>5</td><td>178.52</td><td>-178.52</td><td>-35.70</td><td>-78.23 to -16.18</td><td>A639,A53,A640,A51,A636</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-06: HIS285</td><td>7</td><td>155.10</td><td>-155.10</td><td>-22.16</td><td>-38.29 to -12.13</td><td>A285,A455,A456,A310,A309,A652,A379</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-07: GLU348</td><td>4</td><td>138.02</td><td>-138.02</td><td>-34.50</td><td>-72.39 to -14.92</td><td>A348,A346,A368,A349</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr>
+<tr><td>Full-length drug-buried patches</td><td>FL-ALL-CLOSE-08: LYS515</td><td>3</td><td>76.85</td><td>-76.85</td><td>-25.62</td><td>-28.42 to -21.79</td><td>A515,A516,A248</td><td>Select all full-length BTK residues with dSASA_holo_minus_apo &lt;= -10.0 A^2 and apo SASA &gt;= 20.0 A^2.</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="section card">
+    <h2>Structure View Controls</h2>
+    <div class="control-row">
+      <label for="fullPatchSelect">Displayed hotspot</label>
+      <select id="fullPatchSelect"><option value="legacy_kd_p1_clobe">Legacy KD-P1: C-lobe compact</option>
+<option value="legacy_kd_p3_alphac">Legacy KD-P3: alphaC/HRD compact</option>
+<option value="legacy_kd_p4_nlobe">Legacy KD-P4: N-lobe compact</option>
+<option value="fl_survivor_clobe">FL-survivor C-lobe lead footprint</option>
+<option value="fl_kd_drug_opening_1">FL-KD-OPEN-01: MET489</option>
+<option value="fl_kd_drug_opening_2">FL-KD-OPEN-02: TYR617</option>
+<option value="fl_kd_drug_opening_3">FL-KD-OPEN-03: GLU444</option>
+<option value="fl_kd_drug_opening_4">FL-KD-OPEN-04: TYR551</option>
+<option value="fl_kd_drug_opening_5">FL-KD-OPEN-05: GLN496</option>
+<option value="fl_kd_drug_opening_6">FL-KD-OPEN-06: GLN424</option>
+<option value="fl_kd_drug_opening_7">FL-KD-OPEN-07: LEU528</option>
+<option value="fl_kd_drug_opening_8">FL-KD-OPEN-08: PRO399</option>
+<option value="fl_all_drug_opening_1">FL-ALL-OPEN-01: MET489</option>
+<option value="fl_all_drug_opening_2">FL-ALL-OPEN-02: TYR617</option>
+<option value="fl_all_drug_opening_3">FL-ALL-OPEN-03: LYS26</option>
+<option value="fl_all_drug_opening_4">FL-ALL-OPEN-04: GLU444</option>
+<option value="fl_all_drug_opening_5">FL-ALL-OPEN-05: ASP107</option>
+<option value="fl_all_drug_opening_6">FL-ALL-OPEN-06: SER378</option>
+<option value="fl_all_drug_opening_7">FL-ALL-OPEN-07: THR354</option>
+<option value="fl_all_drug_opening_8">FL-ALL-OPEN-08: TYR551</option>
+<option value="fl_kd_absolute_shift_1">FL-KD-DIFF-01: HIS491</option>
+<option value="fl_kd_absolute_shift_2">FL-KD-DIFF-02: TYR571</option>
+<option value="fl_kd_absolute_shift_3">FL-KD-DIFF-03: TYR551</option>
+<option value="fl_kd_absolute_shift_4">FL-KD-DIFF-04: ASP639</option>
+<option value="fl_kd_absolute_shift_5">FL-KD-DIFF-05: TYR617</option>
+<option value="fl_kd_absolute_shift_6">FL-KD-DIFF-06: GLU444</option>
+<option value="fl_kd_absolute_shift_7">FL-KD-DIFF-07: LYS515</option>
+<option value="fl_kd_absolute_shift_8">FL-KD-DIFF-08: GLU455</option>
+<option value="fl_all_drug_closing_1">FL-ALL-CLOSE-01: LYS18</option>
+<option value="fl_all_drug_closing_2">FL-ALL-CLOSE-02: MET89</option>
+<option value="fl_all_drug_closing_3">FL-ALL-CLOSE-03: HIS491</option>
+<option value="fl_all_drug_closing_4">FL-ALL-CLOSE-04: ARG255</option>
+<option value="fl_all_drug_closing_5">FL-ALL-CLOSE-05: ASP639</option>
+<option value="fl_all_drug_closing_6">FL-ALL-CLOSE-06: HIS285</option>
+<option value="fl_all_drug_closing_7">FL-ALL-CLOSE-07: GLU348</option>
+<option value="fl_all_drug_closing_8">FL-ALL-CLOSE-08: LYS515</option></select>
+    </div>
+    <div class="legend">
+      <span><span class="swatch" style="background:#9ca3af"></span>C</span>
+      <span><span class="swatch" style="background:#3b82f6"></span>N</span>
+      <span><span class="swatch" style="background:#ef4444"></span>O</span>
+      <span><span class="swatch" style="background:#ffffff"></span>H</span>
+      <span><span class="swatch" style="background:#facc15"></span>S</span>
+      <span>Colored spheres mark the selected hotspot CA atoms.</span>
+    </div>
+  </div>
+
+  <div class="section grid grid-2">
+    <div class="card">
+      <h2>Patch Designations</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Patch</th><th>Residues</th><th>Observed behavior</th></tr></thead>
+        <tbody><tr><td>Legacy KD-P1: C-lobe compact</td><td>A516,A544,A551,A555,A572,A573,A574,A517</td><td>Best full-length-compatible area so far, but current survivor class tends to lose ligand selectivity and can carry developability liabilities.</td></tr>
+<tr><td>Legacy KD-P3: alphaC/HRD compact</td><td>A485,A488,A491,A484,A490,A493,A620,A483</td><td>Strongest kinase-domain differential-binding behavior in the early dashboard, but the full-length context appears to occlude or reorient this surface.</td></tr>
+<tr><td>Legacy KD-P4: N-lobe compact</td><td>A398,A400,A408,A425,A466,A409,A418,A439</td><td>High kinase-domain dSASA signal, less developed in the current full-length-aware campaigns.</td></tr>
+<tr><td>FL-survivor C-lobe lead footprint</td><td>A555,A566,A567,A569,A570,A573,A603,A607,A608,A611,A613,A615</td><td>Derived from the one round_016 binder that remained strong in full-length AF3; used for the current dev-clean C-lobe campaigns.</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Kinase-Domain dSASA Top Residues</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Residue</th><th>Holo SASA</th><th>Apo SASA</th><th>dSASA</th><th>% change</th></tr></thead>
+        <tbody><tr><td>LYS645</td><td>151.26</td><td>46.91</td><td>104.36</td><td>222.5</td></tr>
+<tr><td>LYS466</td><td>180.48</td><td>105.99</td><td>74.48</td><td>70.30000305175781</td></tr>
+<tr><td>HIS491</td><td>130.35</td><td>58.38</td><td>71.96</td><td>123.30000305175781</td></tr>
+<tr><td>ASP398</td><td>77.75</td><td>5.87</td><td>71.88</td><td>1224.5999755859375</td></tr>
+<tr><td>TYR425</td><td>97.37</td><td>31.09</td><td>66.27</td><td>213.10000610351562</td></tr>
+<tr><td>GLU488</td><td>113.44</td><td>48.32</td><td>65.12</td><td>134.8000030517578</td></tr>
+<tr><td>GLN516</td><td>148.38</td><td>92.06</td><td>56.33</td><td>61.20000076293945</td></tr>
+<tr><td>LYS573</td><td>127.0</td><td>71.17</td><td>55.83</td><td>78.4000015258789</td></tr>
+<tr><td>TYR551</td><td>79.78</td><td>24.06</td><td>55.73</td><td>231.60000610351562</td></tr>
+<tr><td>LYS400</td><td>171.24</td><td>116.22</td><td>55.03</td><td>47.29999923706055</td></tr>
+<tr><td>SER572</td><td>69.37</td><td>14.44</td><td>54.93</td><td>380.3999938964844</td></tr>
+<tr><td>LEU408</td><td>70.48</td><td>20.65</td><td>49.83</td><td>241.1999969482422</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="section grid grid-2">
+    <div class="card">
+      <h2>Full-Length AF3 Holo</h2>
+      <div id="viewerHolo" class="viewer"></div>
+      <div id="holoStatus" class="status"></div>
+    </div>
+    <div class="card">
+      <h2>Full-Length AF3 Apo</h2>
+      <div id="viewerApo" class="viewer"></div>
+      <div id="apoStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div class="section grid grid-2">
+    <div class="card">
+      <h2>Full-Length Patch dSASA</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Patch</th><th>N</th><th>Mean holo SASA</th><th>Mean apo SASA</th><th>Mean dSASA</th><th>Max dSASA</th><th>Exposed holo</th><th>More exposed</th></tr></thead>
+        <tbody><tr><td>Legacy KD-P1: C-lobe compact</td><td>8</td><td>73.67</td><td>87.41</td><td>-13.74</td><td>42.61</td><td>7</td><td>1</td></tr>
+<tr><td>Legacy KD-P3: alphaC/HRD compact</td><td>8</td><td>82.70</td><td>95.89</td><td>-13.19</td><td>79.66</td><td>8</td><td>2</td></tr>
+<tr><td>Legacy KD-P4: N-lobe compact</td><td>8</td><td>83.23</td><td>80.74</td><td>2.49</td><td>9.34</td><td>8</td><td>2</td></tr>
+<tr><td>FL-survivor C-lobe lead footprint</td><td>12</td><td>61.15</td><td>60.22</td><td>0.93</td><td>13.17</td><td>11</td><td>3</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Top Full-Length Holo-Exposed Residues</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Residue</th><th>Holo SASA</th><th>Apo SASA</th><th>dSASA</th><th>Patch</th></tr></thead>
+        <tbody><tr><td>MET489</td><td>175.74</td><td>65.59</td><td>110.15</td><td></td></tr>
+<tr><td>ARG490</td><td>184.12</td><td>104.45</td><td>79.66</td><td>Legacy KD-P3: alphaC/HRD compact</td></tr>
+<tr><td>TYR617</td><td>172.49</td><td>125.70</td><td>46.79</td><td></td></tr>
+<tr><td>GLU444</td><td>105.96</td><td>62.66</td><td>43.29</td><td></td></tr>
+<tr><td>TYR551</td><td>78.27</td><td>35.67</td><td>42.61</td><td>Legacy KD-P1: C-lobe compact</td></tr>
+<tr><td>LEU593</td><td>67.83</td><td>25.69</td><td>42.15</td><td></td></tr>
+<tr><td>ASP107</td><td>104.67</td><td>70.97</td><td>33.70</td><td></td></tr>
+<tr><td>ALA347</td><td>60.16</td><td>27.04</td><td>33.12</td><td></td></tr>
+<tr><td>LYS26</td><td>96.28</td><td>67.86</td><td>28.43</td><td></td></tr>
+<tr><td>GLN424</td><td>133.31</td><td>105.86</td><td>27.45</td><td></td></tr>
+<tr><td>VAL448</td><td>83.82</td><td>58.13</td><td>25.69</td><td></td></tr>
+<tr><td>ARG487</td><td>124.00</td><td>99.05</td><td>24.95</td><td></td></tr>
+<tr><td>THR20</td><td>118.99</td><td>95.49</td><td>23.49</td><td></td></tr>
+<tr><td>THR184</td><td>139.79</td><td>117.56</td><td>22.23</td><td></td></tr>
+<tr><td>LYS129</td><td>83.09</td><td>62.21</td><td>20.87</td><td></td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <details class="section card">
+    <summary>Hotspot Geometry: Kinase Domain vs Full-Length</summary>
+    <div class="control-row">
+      <label for="geometryPatchSelect">Patch</label>
+      <select id="geometryPatchSelect"><option value="legacy_kd_p1_clobe">Legacy KD-P1: C-lobe compact</option>
+<option value="legacy_kd_p3_alphac">Legacy KD-P3: alphaC/HRD compact</option>
+<option value="legacy_kd_p4_nlobe">Legacy KD-P4: N-lobe compact</option>
+<option value="fl_survivor_clobe">FL-survivor C-lobe lead footprint</option>
+<option value="fl_kd_drug_opening_1">FL-KD-OPEN-01: MET489</option>
+<option value="fl_kd_drug_opening_2">FL-KD-OPEN-02: TYR617</option>
+<option value="fl_kd_drug_opening_3">FL-KD-OPEN-03: GLU444</option>
+<option value="fl_kd_drug_opening_4">FL-KD-OPEN-04: TYR551</option>
+<option value="fl_kd_drug_opening_5">FL-KD-OPEN-05: GLN496</option>
+<option value="fl_kd_drug_opening_6">FL-KD-OPEN-06: GLN424</option>
+<option value="fl_kd_drug_opening_7">FL-KD-OPEN-07: LEU528</option>
+<option value="fl_kd_drug_opening_8">FL-KD-OPEN-08: PRO399</option>
+<option value="fl_all_drug_opening_1">FL-ALL-OPEN-01: MET489</option>
+<option value="fl_all_drug_opening_2">FL-ALL-OPEN-02: TYR617</option>
+<option value="fl_all_drug_opening_3">FL-ALL-OPEN-03: LYS26</option>
+<option value="fl_all_drug_opening_4">FL-ALL-OPEN-04: GLU444</option>
+<option value="fl_all_drug_opening_5">FL-ALL-OPEN-05: ASP107</option>
+<option value="fl_all_drug_opening_6">FL-ALL-OPEN-06: SER378</option>
+<option value="fl_all_drug_opening_7">FL-ALL-OPEN-07: THR354</option>
+<option value="fl_all_drug_opening_8">FL-ALL-OPEN-08: TYR551</option>
+<option value="fl_kd_absolute_shift_1">FL-KD-DIFF-01: HIS491</option>
+<option value="fl_kd_absolute_shift_2">FL-KD-DIFF-02: TYR571</option>
+<option value="fl_kd_absolute_shift_3">FL-KD-DIFF-03: TYR551</option>
+<option value="fl_kd_absolute_shift_4">FL-KD-DIFF-04: ASP639</option>
+<option value="fl_kd_absolute_shift_5">FL-KD-DIFF-05: TYR617</option>
+<option value="fl_kd_absolute_shift_6">FL-KD-DIFF-06: GLU444</option>
+<option value="fl_kd_absolute_shift_7">FL-KD-DIFF-07: LYS515</option>
+<option value="fl_kd_absolute_shift_8">FL-KD-DIFF-08: GLU455</option>
+<option value="fl_all_drug_closing_1">FL-ALL-CLOSE-01: LYS18</option>
+<option value="fl_all_drug_closing_2">FL-ALL-CLOSE-02: MET89</option>
+<option value="fl_all_drug_closing_3">FL-ALL-CLOSE-03: HIS491</option>
+<option value="fl_all_drug_closing_4">FL-ALL-CLOSE-04: ARG255</option>
+<option value="fl_all_drug_closing_5">FL-ALL-CLOSE-05: ASP639</option>
+<option value="fl_all_drug_closing_6">FL-ALL-CLOSE-06: HIS285</option>
+<option value="fl_all_drug_closing_7">FL-ALL-CLOSE-07: GLU348</option>
+<option value="fl_all_drug_closing_8">FL-ALL-CLOSE-08: LYS515</option></select>
+      <button id="geomHoloBtn" class="active" type="button">Full-length holo</button>
+      <button id="geomApoBtn" type="button">Full-length apo</button>
+    </div>
+    <div class="grid grid-2">
+      <div>
+        <h3>Kinase Domain 8FD9</h3>
+        <div id="viewerKDGeometry" class="viewer viewer-small"></div>
+        <div id="kdGeometryStatus" class="status"></div>
+      </div>
+      <div>
+        <h3 id="geometryFullTitle">Full-Length AF3 Holo</h3>
+        <div id="viewerFLGeometry" class="viewer viewer-small"></div>
+        <div id="flGeometryStatus" class="status"></div>
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top:14px;"><table>
+      <thead><tr><th>Patch</th><th>N</th><th>Pairwise distance RMSD</th><th>Mean CA shift</th><th>Max CA shift</th><th>KD Rg</th><th>FL Rg</th><th>Residues</th></tr></thead>
+      <tbody><tr><td>Legacy KD-P1: C-lobe compact</td><td>8</td><td>0.51</td><td>0.48</td><td>0.98</td><td>9.46</td><td>9.75</td><td>516,544,551,555,572,573,574,517</td></tr>
+<tr><td>Legacy KD-P3: alphaC/HRD compact</td><td>8</td><td>1.48</td><td>2.15</td><td>5.58</td><td>7.67</td><td>7.81</td><td>485,488,491,484,490,493,620,483</td></tr>
+<tr><td>Legacy KD-P4: N-lobe compact</td><td>8</td><td>0.32</td><td>0.52</td><td>0.84</td><td>11.99</td><td>11.86</td><td>398,400,408,425,466,409,418,439</td></tr>
+<tr><td>FL-survivor C-lobe lead footprint</td><td>12</td><td>0.48</td><td>0.57</td><td>0.98</td><td>7.87</td><td>7.81</td><td>555,566,567,569,570,573,603,607,608,611,613,615</td></tr></tbody>
+    </table></div>
+  </details>
+
+  <div class="section card">
+    <h2>Legacy Broad Positive dSASA Components</h2>
+    <p>This compatibility table uses the older transitive connected-component clustering. The compact algorithmic sets above should be used for new hotspot designations.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Cluster</th><th>N residues</th><th>Total dSASA</th><th>Mean dSASA</th><th>Residues</th></tr></thead>
+      <tbody><tr><td>1</td><td>25</td><td>617.91</td><td>24.72</td><td>223,272,273,298,347,352,354,376,378,380,484,487,489,490,492,496,497,528,531,588,593,595,617,618,624</td></tr>
+<tr><td>2</td><td>18</td><td>366.53</td><td>20.36</td><td>15,20,24,26,27,39,60,69,100,107,126,129,142,161,444,448,543,551</td></tr>
+<tr><td>3</td><td>2</td><td>45.03</td><td>22.52</td><td>399,424</td></tr>
+<tr><td>4</td><td>1</td><td>22.23</td><td>22.23</td><td>184</td></tr>
+<tr><td>5</td><td>1</td><td>13.17</td><td>13.17</td><td>611</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+<script>
+const SUMMARY = {
+  "generated_at": "2026-06-03T19:07:07.204058-04:00",
+  "run_root": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3",
+  "source_paths": {
+    "apo": {
+      "model": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3/output/btk_full_length_apo_af3_dsasa/btk_full_length_apo_af3_dsasa_model.cif",
+      "summary": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3/output/btk_full_length_apo_af3_dsasa/btk_full_length_apo_af3_dsasa_summary_confidences.json",
+      "copied_model": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_apo_af3.cif",
+      "copied_summary": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_apo_af3_summary_confidences.json"
+    },
+    "holo": {
+      "model": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3/output/btk_full_length_holo_af3_dsasa/btk_full_length_holo_af3_dsasa_model.cif",
+      "summary": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3/output/btk_full_length_holo_af3_dsasa/btk_full_length_holo_af3_dsasa_summary_confidences.json",
+      "copied_model": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_holo_af3.cif",
+      "copied_summary": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_holo_af3_summary_confidences.json"
+    }
+  },
+  "n_common_residues": 659,
+  "alignment_rmsd_ca": 17.532,
+  "apo_iptm": null,
+  "holo_iptm": 0.97,
+  "more_exposed_count_dsasa_ge_5_sasa_ge_20": 92,
+  "less_exposed_count_dsasa_le_neg5": 185,
+  "top_more_exposed": [
+    {
+      "res_id": 489,
+      "res_name": "MET",
+      "sasa_holo": 175.74,
+      "sasa_apo": 65.59,
+      "dsasa_holo_minus_apo": 110.15,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 490,
+      "res_name": "ARG",
+      "sasa_holo": 184.12,
+      "sasa_apo": 104.45,
+      "dsasa_holo_minus_apo": 79.66,
+      "patch_designations": "Legacy KD-P3: alphaC/HRD compact"
+    },
+    {
+      "res_id": 617,
+      "res_name": "TYR",
+      "sasa_holo": 172.49,
+      "sasa_apo": 125.7,
+      "dsasa_holo_minus_apo": 46.79,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 444,
+      "res_name": "GLU",
+      "sasa_holo": 105.96,
+      "sasa_apo": 62.66,
+      "dsasa_holo_minus_apo": 43.29,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 551,
+      "res_name": "TYR",
+      "sasa_holo": 78.27,
+      "sasa_apo": 35.67,
+      "dsasa_holo_minus_apo": 42.61,
+      "patch_designations": "Legacy KD-P1: C-lobe compact"
+    },
+    {
+      "res_id": 593,
+      "res_name": "LEU",
+      "sasa_holo": 67.83,
+      "sasa_apo": 25.69,
+      "dsasa_holo_minus_apo": 42.15,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 107,
+      "res_name": "ASP",
+      "sasa_holo": 104.67,
+      "sasa_apo": 70.97,
+      "dsasa_holo_minus_apo": 33.7,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 347,
+      "res_name": "ALA",
+      "sasa_holo": 60.16,
+      "sasa_apo": 27.04,
+      "dsasa_holo_minus_apo": 33.12,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 26,
+      "res_name": "LYS",
+      "sasa_holo": 96.28,
+      "sasa_apo": 67.86,
+      "dsasa_holo_minus_apo": 28.43,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 424,
+      "res_name": "GLN",
+      "sasa_holo": 133.31,
+      "sasa_apo": 105.86,
+      "dsasa_holo_minus_apo": 27.45,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 448,
+      "res_name": "VAL",
+      "sasa_holo": 83.82,
+      "sasa_apo": 58.13,
+      "dsasa_holo_minus_apo": 25.69,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 487,
+      "res_name": "ARG",
+      "sasa_holo": 124.0,
+      "sasa_apo": 99.05,
+      "dsasa_holo_minus_apo": 24.95,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 20,
+      "res_name": "THR",
+      "sasa_holo": 118.99,
+      "sasa_apo": 95.49,
+      "dsasa_holo_minus_apo": 23.49,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 184,
+      "res_name": "THR",
+      "sasa_holo": 139.79,
+      "sasa_apo": 117.56,
+      "dsasa_holo_minus_apo": 22.23,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 129,
+      "res_name": "LYS",
+      "sasa_holo": 83.09,
+      "sasa_apo": 62.21,
+      "dsasa_holo_minus_apo": 20.87,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 588,
+      "res_name": "TRP",
+      "sasa_holo": 22.59,
+      "sasa_apo": 3.76,
+      "dsasa_holo_minus_apo": 18.82,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 496,
+      "res_name": "GLN",
+      "sasa_holo": 66.97,
+      "sasa_apo": 48.16,
+      "dsasa_holo_minus_apo": 18.81,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 378,
+      "res_name": "SER",
+      "sasa_holo": 33.36,
+      "sasa_apo": 15.35,
+      "dsasa_holo_minus_apo": 18.01,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 161,
+      "res_name": "ASN",
+      "sasa_holo": 132.69,
+      "sasa_apo": 114.71,
+      "dsasa_holo_minus_apo": 17.98,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 399,
+      "res_name": "PRO",
+      "sasa_holo": 45.2,
+      "sasa_apo": 27.63,
+      "dsasa_holo_minus_apo": 17.58,
+      "patch_designations": ""
+    }
+  ],
+  "top_less_exposed": [
+    {
+      "res_id": 491,
+      "res_name": "HIS",
+      "sasa_holo": 57.87,
+      "sasa_apo": 178.25,
+      "dsasa_holo_minus_apo": -120.38,
+      "patch_designations": "Legacy KD-P3: alphaC/HRD compact"
+    },
+    {
+      "res_id": 18,
+      "res_name": "LYS",
+      "sasa_holo": 47.32,
+      "sasa_apo": 150.0,
+      "dsasa_holo_minus_apo": -102.68,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 571,
+      "res_name": "TYR",
+      "sasa_holo": 86.21,
+      "sasa_apo": 168.82,
+      "dsasa_holo_minus_apo": -82.62,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 19,
+      "res_name": "LYS",
+      "sasa_holo": 148.85,
+      "sasa_apo": 227.12,
+      "dsasa_holo_minus_apo": -78.27,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 639,
+      "res_name": "ASP",
+      "sasa_holo": 51.21,
+      "sasa_apo": 129.44,
+      "dsasa_holo_minus_apo": -78.23,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 89,
+      "res_name": "MET",
+      "sasa_holo": 107.62,
+      "sasa_apo": 184.23,
+      "dsasa_holo_minus_apo": -76.61,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 348,
+      "res_name": "GLU",
+      "sasa_holo": 76.96,
+      "sasa_apo": 149.35,
+      "dsasa_holo_minus_apo": -72.39,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 488,
+      "res_name": "GLU",
+      "sasa_holo": 68.59,
+      "sasa_apo": 136.12,
+      "dsasa_holo_minus_apo": -67.53,
+      "patch_designations": "Legacy KD-P3: alphaC/HRD compact"
+    },
+    {
+      "res_id": 572,
+      "res_name": "SER",
+      "sasa_holo": 3.06,
+      "sasa_apo": 64.94,
+      "dsasa_holo_minus_apo": -61.88,
+      "patch_designations": "Legacy KD-P1: C-lobe compact"
+    },
+    {
+      "res_id": 92,
+      "res_name": "ILE",
+      "sasa_holo": 133.49,
+      "sasa_apo": 192.21,
+      "dsasa_holo_minus_apo": -58.72,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 17,
+      "res_name": "LYS",
+      "sasa_holo": 89.26,
+      "sasa_apo": 141.2,
+      "dsasa_holo_minus_apo": -51.94,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 94,
+      "res_name": "ILE",
+      "sasa_holo": 76.0,
+      "sasa_apo": 127.94,
+      "dsasa_holo_minus_apo": -51.93,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 90,
+      "res_name": "GLU",
+      "sasa_holo": 122.98,
+      "sasa_apo": 173.8,
+      "dsasa_holo_minus_apo": -50.83,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 255,
+      "res_name": "ARG",
+      "sasa_holo": 23.02,
+      "sasa_apo": 66.92,
+      "dsasa_holo_minus_apo": -43.9,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 93,
+      "res_name": "SER",
+      "sasa_holo": 40.79,
+      "sasa_apo": 80.49,
+      "dsasa_holo_minus_apo": -39.7,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 285,
+      "res_name": "HIS",
+      "sasa_holo": 52.47,
+      "sasa_apo": 90.76,
+      "dsasa_holo_minus_apo": -38.29,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 53,
+      "res_name": "LYS",
+      "sasa_holo": 54.56,
+      "sasa_apo": 92.35,
+      "dsasa_holo_minus_apo": -37.79,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 213,
+      "res_name": "THR",
+      "sasa_holo": 59.87,
+      "sasa_apo": 96.93,
+      "dsasa_holo_minus_apo": -37.06,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 16,
+      "res_name": "GLN",
+      "sasa_holo": 18.18,
+      "sasa_apo": 52.98,
+      "dsasa_holo_minus_apo": -34.8,
+      "patch_designations": ""
+    },
+    {
+      "res_id": 76,
+      "res_name": "GLU",
+      "sasa_holo": 60.63,
+      "sasa_apo": 94.91,
+      "dsasa_holo_minus_apo": -34.27,
+      "patch_designations": ""
+    }
+  ],
+  "patch_designation_labels": {
+    "patch1_clobe_compact": "Legacy KD-P1: C-lobe compact",
+    "patch3_alphaC_compact": "Legacy KD-P3: alphaC/HRD compact",
+    "patch4_nlobe": "Legacy KD-P4: N-lobe compact",
+    "full_length_survivor_clobe": "FL-survivor C-lobe lead footprint"
+  },
+  "patch_summaries": [
+    {
+      "patch": "patch1_clobe_compact",
+      "patch_label": "Legacy KD-P1: C-lobe compact",
+      "residues": [
+        516,
+        544,
+        551,
+        555,
+        572,
+        573,
+        574,
+        517
+      ],
+      "observed_count": 8,
+      "mean_sasa_holo": 73.67,
+      "mean_sasa_apo": 87.41,
+      "mean_dsasa": -13.74,
+      "max_dsasa": 42.61,
+      "exposed_holo_count": 7,
+      "more_exposed_count": 1
+    },
+    {
+      "patch": "patch3_alphaC_compact",
+      "patch_label": "Legacy KD-P3: alphaC/HRD compact",
+      "residues": [
+        485,
+        488,
+        491,
+        484,
+        490,
+        493,
+        620,
+        483
+      ],
+      "observed_count": 8,
+      "mean_sasa_holo": 82.7,
+      "mean_sasa_apo": 95.89,
+      "mean_dsasa": -13.19,
+      "max_dsasa": 79.66,
+      "exposed_holo_count": 8,
+      "more_exposed_count": 2
+    },
+    {
+      "patch": "patch4_nlobe",
+      "patch_label": "Legacy KD-P4: N-lobe compact",
+      "residues": [
+        398,
+        400,
+        408,
+        425,
+        466,
+        409,
+        418,
+        439
+      ],
+      "observed_count": 8,
+      "mean_sasa_holo": 83.23,
+      "mean_sasa_apo": 80.74,
+      "mean_dsasa": 2.49,
+      "max_dsasa": 9.34,
+      "exposed_holo_count": 8,
+      "more_exposed_count": 2
+    },
+    {
+      "patch": "full_length_survivor_clobe",
+      "patch_label": "FL-survivor C-lobe lead footprint",
+      "residues": [
+        555,
+        566,
+        567,
+        569,
+        570,
+        573,
+        603,
+        607,
+        608,
+        611,
+        613,
+        615
+      ],
+      "observed_count": 12,
+      "mean_sasa_holo": 61.15,
+      "mean_sasa_apo": 60.22,
+      "mean_dsasa": 0.93,
+      "max_dsasa": 13.17,
+      "exposed_holo_count": 11,
+      "more_exposed_count": 3
+    }
+  ],
+  "positive_dsasa_clusters": [
+    {
+      "residues": [
+        223,
+        272,
+        273,
+        298,
+        347,
+        352,
+        354,
+        376,
+        378,
+        380,
+        484,
+        487,
+        489,
+        490,
+        492,
+        496,
+        497,
+        528,
+        531,
+        588,
+        593,
+        595,
+        617,
+        618,
+        624
+      ],
+      "n_residues": 25,
+      "total_dsasa": 617.91,
+      "mean_dsasa": 24.72,
+      "max_dsasa": 110.15,
+      "cluster_id": 1
+    },
+    {
+      "residues": [
+        15,
+        20,
+        24,
+        26,
+        27,
+        39,
+        60,
+        69,
+        100,
+        107,
+        126,
+        129,
+        142,
+        161,
+        444,
+        448,
+        543,
+        551
+      ],
+      "n_residues": 18,
+      "total_dsasa": 366.53,
+      "mean_dsasa": 20.36,
+      "max_dsasa": 43.29,
+      "cluster_id": 2
+    },
+    {
+      "residues": [
+        399,
+        424
+      ],
+      "n_residues": 2,
+      "total_dsasa": 45.03,
+      "mean_dsasa": 22.52,
+      "max_dsasa": 27.45,
+      "cluster_id": 3
+    },
+    {
+      "residues": [
+        184
+      ],
+      "n_residues": 1,
+      "total_dsasa": 22.23,
+      "mean_dsasa": 22.23,
+      "max_dsasa": 22.23,
+      "cluster_id": 4
+    },
+    {
+      "residues": [
+        611
+      ],
+      "n_residues": 1,
+      "total_dsasa": 13.17,
+      "mean_dsasa": 13.17,
+      "max_dsasa": 13.17,
+      "cluster_id": 5
+    }
+  ],
+  "algorithmic_patch_generation": {
+    "method": "full_length_holo_minus_apo_dsasa_compact_seed_clusters",
+    "definition": "Compute per-residue SASA on aligned full-length AF3 apo and holo chain A, then use dSASA_holo_minus_apo = holo SASA - apo SASA. Positive dSASA marks regions that become more exposed with acalabrutinib bound; negative dSASA marks regions that become less exposed. Algorithmic design patches are compact greedy clusters from residues with the largest dSASA differences, using holo CA coordinates and no transitive expansion.",
+    "source_structures": {
+      "holo": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3/output/btk_full_length_holo_af3_dsasa/btk_full_length_holo_af3_dsasa_model.cif",
+      "apo": "/home/eqk3/scratch_pi_ji225/eqk3/btk_full_length_dsasa_af3/output/btk_full_length_apo_af3_dsasa/btk_full_length_apo_af3_dsasa_model.cif"
+    }
+  },
+  "algorithmic_patch_sets": [
+    {
+      "algorithm_id": "fl_kd_drug_opening",
+      "label": "Full-length kinase-domain drug-opened patches",
+      "intent": "Primary design candidates: kinase-domain surface regions that become more solvent exposed in full-length holo BTK than in full-length apo BTK.",
+      "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2.",
+      "cluster_generation_rule": "Greedy compact spatial clustering on full-length holo AF3 CA coordinates: seed each patch from the highest unassigned dSASA score, include unassigned candidate residues within 12.0 A of that seed without transitive expansion, trim to the top 10 residues by score, and rank clusters by total dSASA or total absolute dSASA depending on the set.",
+      "cluster_radius_angstrom": 12.0,
+      "max_cluster_residues": 10,
+      "recommended_hotspot_count": 8,
+      "candidate_count": 22,
+      "color": "#f97316",
+      "clusters": [
+        {
+          "seed_residue": 489,
+          "seed_label": "MET489",
+          "seed_dsasa": 110.15,
+          "residues": [
+            484,
+            487,
+            489,
+            490,
+            492,
+            593
+          ],
+          "residue_labels": [
+            "ASN484",
+            "ARG487",
+            "MET489",
+            "ARG490",
+            "ARG492",
+            "LEU593"
+          ],
+          "hotspot_string": "A484,A487,A489,A490,A492,A593",
+          "recommended_residues": [
+            489,
+            490,
+            593,
+            487,
+            492,
+            484
+          ],
+          "recommended_hotspot_string": "A489,A490,A593,A487,A492,A484",
+          "n_residues": 6,
+          "total_dsasa": 287.86,
+          "mean_dsasa": 47.98,
+          "max_dsasa": 110.15,
+          "min_dsasa": 13.97,
+          "total_abs_dsasa": 287.86,
+          "mean_abs_dsasa": 47.98,
+          "rank_score": 287.86,
+          "max_seed_ca_distance": 10.03,
+          "cluster_id": 1,
+          "label": "FL-KD-OPEN-01: MET489"
+        },
+        {
+          "seed_residue": 617,
+          "seed_label": "TYR617",
+          "seed_dsasa": 46.79,
+          "residues": [
+            588,
+            617,
+            618,
+            624
+          ],
+          "residue_labels": [
+            "TRP588",
+            "TYR617",
+            "ARG618",
+            "GLU624"
+          ],
+          "hotspot_string": "A588,A617,A618,A624",
+          "recommended_residues": [
+            617,
+            588,
+            624,
+            618
+          ],
+          "recommended_hotspot_string": "A617,A588,A624,A618",
+          "n_residues": 4,
+          "total_dsasa": 98.51,
+          "mean_dsasa": 24.63,
+          "max_dsasa": 46.79,
+          "min_dsasa": 16.42,
+          "total_abs_dsasa": 98.51,
+          "mean_abs_dsasa": 24.63,
+          "rank_score": 98.51,
+          "max_seed_ca_distance": 11.34,
+          "cluster_id": 2,
+          "label": "FL-KD-OPEN-02: TYR617"
+        },
+        {
+          "seed_residue": 444,
+          "seed_label": "GLU444",
+          "seed_dsasa": 43.29,
+          "residues": [
+            444,
+            448
+          ],
+          "residue_labels": [
+            "GLU444",
+            "VAL448"
+          ],
+          "hotspot_string": "A444,A448",
+          "recommended_residues": [
+            444,
+            448
+          ],
+          "recommended_hotspot_string": "A444,A448",
+          "n_residues": 2,
+          "total_dsasa": 68.98,
+          "mean_dsasa": 34.49,
+          "max_dsasa": 43.29,
+          "min_dsasa": 25.69,
+          "total_abs_dsasa": 68.98,
+          "mean_abs_dsasa": 34.49,
+          "rank_score": 68.98,
+          "max_seed_ca_distance": 7.6,
+          "cluster_id": 3,
+          "label": "FL-KD-OPEN-03: GLU444"
+        },
+        {
+          "seed_residue": 551,
+          "seed_label": "TYR551",
+          "seed_dsasa": 42.61,
+          "residues": [
+            543,
+            551
+          ],
+          "residue_labels": [
+            "SER543",
+            "TYR551"
+          ],
+          "hotspot_string": "A543,A551",
+          "recommended_residues": [
+            551,
+            543
+          ],
+          "recommended_hotspot_string": "A551,A543",
+          "n_residues": 2,
+          "total_dsasa": 55.62,
+          "mean_dsasa": 27.81,
+          "max_dsasa": 42.61,
+          "min_dsasa": 13.01,
+          "total_abs_dsasa": 55.62,
+          "mean_abs_dsasa": 27.81,
+          "rank_score": 55.62,
+          "max_seed_ca_distance": 7.86,
+          "cluster_id": 4,
+          "label": "FL-KD-OPEN-04: TYR551"
+        },
+        {
+          "seed_residue": 496,
+          "seed_label": "GLN496",
+          "seed_dsasa": 18.81,
+          "residues": [
+            496,
+            497
+          ],
+          "residue_labels": [
+            "GLN496",
+            "GLN497"
+          ],
+          "hotspot_string": "A496,A497",
+          "recommended_residues": [
+            496,
+            497
+          ],
+          "recommended_hotspot_string": "A496,A497",
+          "n_residues": 2,
+          "total_dsasa": 29.11,
+          "mean_dsasa": 14.55,
+          "max_dsasa": 18.81,
+          "min_dsasa": 10.3,
+          "total_abs_dsasa": 29.11,
+          "mean_abs_dsasa": 14.55,
+          "rank_score": 29.11,
+          "max_seed_ca_distance": 3.85,
+          "cluster_id": 5,
+          "label": "FL-KD-OPEN-05: GLN496"
+        },
+        {
+          "seed_residue": 424,
+          "seed_label": "GLN424",
+          "seed_dsasa": 27.45,
+          "residues": [
+            424
+          ],
+          "residue_labels": [
+            "GLN424"
+          ],
+          "hotspot_string": "A424",
+          "recommended_residues": [
+            424
+          ],
+          "recommended_hotspot_string": "A424",
+          "n_residues": 1,
+          "total_dsasa": 27.45,
+          "mean_dsasa": 27.45,
+          "max_dsasa": 27.45,
+          "min_dsasa": 27.45,
+          "total_abs_dsasa": 27.45,
+          "mean_abs_dsasa": 27.45,
+          "rank_score": 27.45,
+          "max_seed_ca_distance": 0.0,
+          "cluster_id": 6,
+          "label": "FL-KD-OPEN-06: GLN424"
+        },
+        {
+          "seed_residue": 528,
+          "seed_label": "LEU528",
+          "seed_dsasa": 14.87,
+          "residues": [
+            528,
+            531
+          ],
+          "residue_labels": [
+            "LEU528",
+            "ASP531"
+          ],
+          "hotspot_string": "A528,A531",
+          "recommended_residues": [
+            528,
+            531
+          ],
+          "recommended_hotspot_string": "A528,A531",
+          "n_residues": 2,
+          "total_dsasa": 27.12,
+          "mean_dsasa": 13.56,
+          "max_dsasa": 14.87,
+          "min_dsasa": 12.25,
+          "total_abs_dsasa": 27.12,
+          "mean_abs_dsasa": 13.56,
+          "rank_score": 27.12,
+          "max_seed_ca_distance": 10.25,
+          "cluster_id": 7,
+          "label": "FL-KD-OPEN-07: LEU528"
+        },
+        {
+          "seed_residue": 399,
+          "seed_label": "PRO399",
+          "seed_dsasa": 17.58,
+          "residues": [
+            399
+          ],
+          "residue_labels": [
+            "PRO399"
+          ],
+          "hotspot_string": "A399",
+          "recommended_residues": [
+            399
+          ],
+          "recommended_hotspot_string": "A399",
+          "n_residues": 1,
+          "total_dsasa": 17.58,
+          "mean_dsasa": 17.58,
+          "max_dsasa": 17.58,
+          "min_dsasa": 17.58,
+          "total_abs_dsasa": 17.58,
+          "mean_abs_dsasa": 17.58,
+          "rank_score": 17.58,
+          "max_seed_ca_distance": 0.0,
+          "cluster_id": 8,
+          "label": "FL-KD-OPEN-08: PRO399"
+        }
+      ]
+    },
+    {
+      "algorithm_id": "fl_all_drug_opening",
+      "label": "Full-length all-domain drug-opened patches",
+      "intent": "Survey set across the complete full-length BTK model; useful for seeing whether drug-induced openings are mostly kinase-domain-local or elsewhere in the protein.",
+      "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2.",
+      "cluster_generation_rule": "Greedy compact spatial clustering on full-length holo AF3 CA coordinates: seed each patch from the highest unassigned dSASA score, include unassigned candidate residues within 12.0 A of that seed without transitive expansion, trim to the top 10 residues by score, and rank clusters by total dSASA or total absolute dSASA depending on the set.",
+      "cluster_radius_angstrom": 12.0,
+      "max_cluster_residues": 10,
+      "recommended_hotspot_count": 8,
+      "candidate_count": 47,
+      "color": "#38bdf8",
+      "clusters": [
+        {
+          "seed_residue": 489,
+          "seed_label": "MET489",
+          "seed_dsasa": 110.15,
+          "residues": [
+            484,
+            487,
+            489,
+            490,
+            492,
+            593
+          ],
+          "residue_labels": [
+            "ASN484",
+            "ARG487",
+            "MET489",
+            "ARG490",
+            "ARG492",
+            "LEU593"
+          ],
+          "hotspot_string": "A484,A487,A489,A490,A492,A593",
+          "recommended_residues": [
+            489,
+            490,
+            593,
+            487,
+            492,
+            484
+          ],
+          "recommended_hotspot_string": "A489,A490,A593,A487,A492,A484",
+          "n_residues": 6,
+          "total_dsasa": 287.86,
+          "mean_dsasa": 47.98,
+          "max_dsasa": 110.15,
+          "min_dsasa": 13.97,
+          "total_abs_dsasa": 287.86,
+          "mean_abs_dsasa": 47.98,
+          "rank_score": 287.86,
+          "max_seed_ca_distance": 10.03,
+          "cluster_id": 1,
+          "label": "FL-ALL-OPEN-01: MET489"
+        },
+        {
+          "seed_residue": 617,
+          "seed_label": "TYR617",
+          "seed_dsasa": 46.79,
+          "residues": [
+            588,
+            617,
+            618,
+            624
+          ],
+          "residue_labels": [
+            "TRP588",
+            "TYR617",
+            "ARG618",
+            "GLU624"
+          ],
+          "hotspot_string": "A588,A617,A618,A624",
+          "recommended_residues": [
+            617,
+            588,
+            624,
+            618
+          ],
+          "recommended_hotspot_string": "A617,A588,A624,A618",
+          "n_residues": 4,
+          "total_dsasa": 98.51,
+          "mean_dsasa": 24.63,
+          "max_dsasa": 46.79,
+          "min_dsasa": 16.42,
+          "total_abs_dsasa": 98.51,
+          "mean_abs_dsasa": 24.63,
+          "rank_score": 98.51,
+          "max_seed_ca_distance": 11.34,
+          "cluster_id": 2,
+          "label": "FL-ALL-OPEN-02: TYR617"
+        },
+        {
+          "seed_residue": 26,
+          "seed_label": "LYS26",
+          "seed_dsasa": 28.43,
+          "residues": [
+            15,
+            24,
+            26,
+            27,
+            39
+          ],
+          "residue_labels": [
+            "GLN15",
+            "ASN24",
+            "LYS26",
+            "LYS27",
+            "TYR39"
+          ],
+          "hotspot_string": "A15,A24,A26,A27,A39",
+          "recommended_residues": [
+            26,
+            24,
+            27,
+            39,
+            15
+          ],
+          "recommended_hotspot_string": "A26,A24,A27,A39,A15",
+          "n_residues": 5,
+          "total_dsasa": 76.25,
+          "mean_dsasa": 15.25,
+          "max_dsasa": 28.43,
+          "min_dsasa": 10.85,
+          "total_abs_dsasa": 76.25,
+          "mean_abs_dsasa": 15.25,
+          "rank_score": 76.25,
+          "max_seed_ca_distance": 11.35,
+          "cluster_id": 3,
+          "label": "FL-ALL-OPEN-03: LYS26"
+        },
+        {
+          "seed_residue": 444,
+          "seed_label": "GLU444",
+          "seed_dsasa": 43.29,
+          "residues": [
+            444,
+            448
+          ],
+          "residue_labels": [
+            "GLU444",
+            "VAL448"
+          ],
+          "hotspot_string": "A444,A448",
+          "recommended_residues": [
+            444,
+            448
+          ],
+          "recommended_hotspot_string": "A444,A448",
+          "n_residues": 2,
+          "total_dsasa": 68.98,
+          "mean_dsasa": 34.49,
+          "max_dsasa": 43.29,
+          "min_dsasa": 25.69,
+          "total_abs_dsasa": 68.98,
+          "mean_abs_dsasa": 34.49,
+          "rank_score": 68.98,
+          "max_seed_ca_distance": 7.6,
+          "cluster_id": 4,
+          "label": "FL-ALL-OPEN-04: GLU444"
+        },
+        {
+          "seed_residue": 107,
+          "seed_label": "ASP107",
+          "seed_dsasa": 33.7,
+          "residues": [
+            60,
+            107,
+            161
+          ],
+          "residue_labels": [
+            "LYS60",
+            "ASP107",
+            "ASN161"
+          ],
+          "hotspot_string": "A60,A107,A161",
+          "recommended_residues": [
+            107,
+            161,
+            60
+          ],
+          "recommended_hotspot_string": "A107,A161,A60",
+          "n_residues": 3,
+          "total_dsasa": 68.51,
+          "mean_dsasa": 22.84,
+          "max_dsasa": 33.7,
+          "min_dsasa": 16.83,
+          "total_abs_dsasa": 68.51,
+          "mean_abs_dsasa": 22.84,
+          "rank_score": 68.51,
+          "max_seed_ca_distance": 8.07,
+          "cluster_id": 5,
+          "label": "FL-ALL-OPEN-05: ASP107"
+        },
+        {
+          "seed_residue": 378,
+          "seed_label": "SER378",
+          "seed_dsasa": 18.01,
+          "residues": [
+            298,
+            376,
+            378,
+            380
+          ],
+          "residue_labels": [
+            "GLU298",
+            "PRO376",
+            "SER378",
+            "GLN380"
+          ],
+          "hotspot_string": "A298,A376,A378,A380",
+          "recommended_residues": [
+            378,
+            376,
+            380,
+            298
+          ],
+          "recommended_hotspot_string": "A378,A376,A380,A298",
+          "n_residues": 4,
+          "total_dsasa": 57.45,
+          "mean_dsasa": 14.36,
+          "max_dsasa": 18.01,
+          "min_dsasa": 12.91,
+          "total_abs_dsasa": 57.45,
+          "mean_abs_dsasa": 14.36,
+          "rank_score": 57.45,
+          "max_seed_ca_distance": 9.64,
+          "cluster_id": 6,
+          "label": "FL-ALL-OPEN-06: SER378"
+        },
+        {
+          "seed_residue": 354,
+          "seed_label": "THR354",
+          "seed_dsasa": 16.22,
+          "residues": [
+            272,
+            273,
+            352,
+            354
+          ],
+          "residue_labels": [
+            "ALA272",
+            "GLU273",
+            "PHE352",
+            "THR354"
+          ],
+          "hotspot_string": "A272,A273,A352,A354",
+          "recommended_residues": [
+            354,
+            352,
+            273,
+            272
+          ],
+          "recommended_hotspot_string": "A354,A352,A273,A272",
+          "n_residues": 4,
+          "total_dsasa": 55.63,
+          "mean_dsasa": 13.91,
+          "max_dsasa": 16.22,
+          "min_dsasa": 10.52,
+          "total_abs_dsasa": 55.63,
+          "mean_abs_dsasa": 13.91,
+          "rank_score": 55.63,
+          "max_seed_ca_distance": 11.7,
+          "cluster_id": 7,
+          "label": "FL-ALL-OPEN-07: THR354"
+        },
+        {
+          "seed_residue": 551,
+          "seed_label": "TYR551",
+          "seed_dsasa": 42.61,
+          "residues": [
+            543,
+            551
+          ],
+          "residue_labels": [
+            "SER543",
+            "TYR551"
+          ],
+          "hotspot_string": "A543,A551",
+          "recommended_residues": [
+            551,
+            543
+          ],
+          "recommended_hotspot_string": "A551,A543",
+          "n_residues": 2,
+          "total_dsasa": 55.62,
+          "mean_dsasa": 27.81,
+          "max_dsasa": 42.61,
+          "min_dsasa": 13.01,
+          "total_abs_dsasa": 55.62,
+          "mean_abs_dsasa": 27.81,
+          "rank_score": 55.62,
+          "max_seed_ca_distance": 7.86,
+          "cluster_id": 8,
+          "label": "FL-ALL-OPEN-08: TYR551"
+        }
+      ]
+    },
+    {
+      "algorithm_id": "fl_kd_absolute_shift",
+      "label": "Full-length kinase-domain absolute-difference patches",
+      "intent": "Differential geometry candidates: kinase-domain regions with the largest absolute SASA change, including mixed surfaces where some residues open while neighbors close.",
+      "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2.",
+      "cluster_generation_rule": "Greedy compact spatial clustering on full-length holo AF3 CA coordinates: seed each patch from the highest unassigned dSASA score, include unassigned candidate residues within 12.0 A of that seed without transitive expansion, trim to the top 10 residues by score, and rank clusters by total dSASA or total absolute dSASA depending on the set.",
+      "cluster_radius_angstrom": 12.0,
+      "max_cluster_residues": 10,
+      "recommended_hotspot_count": 8,
+      "candidate_count": 25,
+      "color": "#a78bfa",
+      "clusters": [
+        {
+          "seed_residue": 491,
+          "seed_label": "HIS491",
+          "seed_dsasa": -120.38,
+          "residues": [
+            487,
+            488,
+            489,
+            490,
+            491,
+            593
+          ],
+          "residue_labels": [
+            "ARG487",
+            "GLU488",
+            "MET489",
+            "ARG490",
+            "HIS491",
+            "LEU593"
+          ],
+          "hotspot_string": "A487,A488,A489,A490,A491,A593",
+          "recommended_residues": [
+            491,
+            489,
+            490,
+            488,
+            593,
+            487
+          ],
+          "recommended_hotspot_string": "A491,A489,A490,A488,A593,A487",
+          "n_residues": 6,
+          "total_dsasa": 69.0,
+          "mean_dsasa": 11.5,
+          "max_dsasa": 110.15,
+          "min_dsasa": -120.38,
+          "total_abs_dsasa": 444.82,
+          "mean_abs_dsasa": 74.14,
+          "rank_score": 444.82,
+          "max_seed_ca_distance": 10.42,
+          "cluster_id": 1,
+          "label": "FL-KD-DIFF-01: HIS491"
+        },
+        {
+          "seed_residue": 571,
+          "seed_label": "TYR571",
+          "seed_dsasa": -82.62,
+          "residues": [
+            571,
+            572,
+            574
+          ],
+          "residue_labels": [
+            "TYR571",
+            "SER572",
+            "PHE574"
+          ],
+          "hotspot_string": "A571,A572,A574",
+          "recommended_residues": [
+            571,
+            572,
+            574
+          ],
+          "recommended_hotspot_string": "A571,A572,A574",
+          "n_residues": 3,
+          "total_dsasa": -165.29,
+          "mean_dsasa": -55.1,
+          "max_dsasa": -20.79,
+          "min_dsasa": -82.62,
+          "total_abs_dsasa": 165.29,
+          "mean_abs_dsasa": 55.1,
+          "rank_score": 165.29,
+          "max_seed_ca_distance": 8.71,
+          "cluster_id": 2,
+          "label": "FL-KD-DIFF-02: TYR571"
+        },
+        {
+          "seed_residue": 551,
+          "seed_label": "TYR551",
+          "seed_dsasa": 42.61,
+          "residues": [
+            413,
+            520,
+            544,
+            551
+          ],
+          "residue_labels": [
+            "PHE413",
+            "ARG520",
+            "ARG544",
+            "TYR551"
+          ],
+          "hotspot_string": "A413,A520,A544,A551",
+          "recommended_residues": [
+            551,
+            544,
+            413,
+            520
+          ],
+          "recommended_hotspot_string": "A551,A544,A413,A520",
+          "n_residues": 4,
+          "total_dsasa": -34.4,
+          "mean_dsasa": -8.6,
+          "max_dsasa": 42.61,
+          "min_dsasa": -28.53,
+          "total_abs_dsasa": 119.62,
+          "mean_abs_dsasa": 29.9,
+          "rank_score": 119.62,
+          "max_seed_ca_distance": 11.75,
+          "cluster_id": 3,
+          "label": "FL-KD-DIFF-03: TYR551"
+        },
+        {
+          "seed_residue": 639,
+          "seed_label": "ASP639",
+          "seed_dsasa": -78.23,
+          "residues": [
+            639,
+            640
+          ],
+          "residue_labels": [
+            "ASP639",
+            "GLU640"
+          ],
+          "hotspot_string": "A639,A640",
+          "recommended_residues": [
+            639,
+            640
+          ],
+          "recommended_hotspot_string": "A639,A640",
+          "n_residues": 2,
+          "total_dsasa": -102.22,
+          "mean_dsasa": -51.11,
+          "max_dsasa": -23.99,
+          "min_dsasa": -78.23,
+          "total_abs_dsasa": 102.22,
+          "mean_abs_dsasa": 51.11,
+          "rank_score": 102.22,
+          "max_seed_ca_distance": 3.83,
+          "cluster_id": 4,
+          "label": "FL-KD-DIFF-04: ASP639"
+        },
+        {
+          "seed_residue": 617,
+          "seed_label": "TYR617",
+          "seed_dsasa": 46.79,
+          "residues": [
+            614,
+            617
+          ],
+          "residue_labels": [
+            "LEU614",
+            "TYR617"
+          ],
+          "hotspot_string": "A614,A617",
+          "recommended_residues": [
+            617,
+            614
+          ],
+          "recommended_hotspot_string": "A617,A614",
+          "n_residues": 2,
+          "total_dsasa": 21.29,
+          "mean_dsasa": 10.64,
+          "max_dsasa": 46.79,
+          "min_dsasa": -25.5,
+          "total_abs_dsasa": 72.29,
+          "mean_abs_dsasa": 36.14,
+          "rank_score": 72.29,
+          "max_seed_ca_distance": 9.03,
+          "cluster_id": 5,
+          "label": "FL-KD-DIFF-05: TYR617"
+        },
+        {
+          "seed_residue": 444,
+          "seed_label": "GLU444",
+          "seed_dsasa": 43.29,
+          "residues": [
+            444,
+            448
+          ],
+          "residue_labels": [
+            "GLU444",
+            "VAL448"
+          ],
+          "hotspot_string": "A444,A448",
+          "recommended_residues": [
+            444,
+            448
+          ],
+          "recommended_hotspot_string": "A444,A448",
+          "n_residues": 2,
+          "total_dsasa": 68.98,
+          "mean_dsasa": 34.49,
+          "max_dsasa": 43.29,
+          "min_dsasa": 25.69,
+          "total_abs_dsasa": 68.98,
+          "mean_abs_dsasa": 34.49,
+          "rank_score": 68.98,
+          "max_seed_ca_distance": 7.6,
+          "cluster_id": 6,
+          "label": "FL-KD-DIFF-06: GLU444"
+        },
+        {
+          "seed_residue": 515,
+          "seed_label": "LYS515",
+          "seed_dsasa": -28.42,
+          "residues": [
+            515,
+            516
+          ],
+          "residue_labels": [
+            "LYS515",
+            "GLN516"
+          ],
+          "hotspot_string": "A515,A516",
+          "recommended_residues": [
+            515,
+            516
+          ],
+          "recommended_hotspot_string": "A515,A516",
+          "n_residues": 2,
+          "total_dsasa": -55.06,
+          "mean_dsasa": -27.53,
+          "max_dsasa": -26.64,
+          "min_dsasa": -28.42,
+          "total_abs_dsasa": 55.06,
+          "mean_abs_dsasa": 27.53,
+          "rank_score": 55.06,
+          "max_seed_ca_distance": 3.86,
+          "cluster_id": 7,
+          "label": "FL-KD-DIFF-07: LYS515"
+        },
+        {
+          "seed_residue": 455,
+          "seed_label": "GLU455",
+          "seed_dsasa": -30.79,
+          "residues": [
+            455,
+            456
+          ],
+          "residue_labels": [
+            "GLU455",
+            "LYS456"
+          ],
+          "hotspot_string": "A455,A456",
+          "recommended_residues": [
+            455,
+            456
+          ],
+          "recommended_hotspot_string": "A455,A456",
+          "n_residues": 2,
+          "total_dsasa": -52.27,
+          "mean_dsasa": -26.13,
+          "max_dsasa": -21.48,
+          "min_dsasa": -30.79,
+          "total_abs_dsasa": 52.27,
+          "mean_abs_dsasa": 26.13,
+          "rank_score": 52.27,
+          "max_seed_ca_distance": 3.88,
+          "cluster_id": 8,
+          "label": "FL-KD-DIFF-08: GLU455"
+        }
+      ]
+    },
+    {
+      "algorithm_id": "fl_all_drug_closing",
+      "label": "Full-length drug-buried patches",
+      "intent": "Contrast/avoidance set: regions that are exposed in apo full-length BTK but become less exposed in the holo model.",
+      "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2.",
+      "cluster_generation_rule": "Greedy compact spatial clustering on full-length holo AF3 CA coordinates: seed each patch from the highest unassigned dSASA score, include unassigned candidate residues within 12.0 A of that seed without transitive expansion, trim to the top 10 residues by score, and rank clusters by total dSASA or total absolute dSASA depending on the set.",
+      "cluster_radius_angstrom": 12.0,
+      "max_cluster_residues": 10,
+      "recommended_hotspot_count": 8,
+      "candidate_count": 101,
+      "color": "#ef4444",
+      "clusters": [
+        {
+          "seed_residue": 18,
+          "seed_label": "LYS18",
+          "seed_dsasa": -102.68,
+          "residues": [
+            16,
+            17,
+            18,
+            19,
+            21,
+            149,
+            150,
+            571,
+            572,
+            574
+          ],
+          "residue_labels": [
+            "GLN16",
+            "LYS17",
+            "LYS18",
+            "LYS19",
+            "SER21",
+            "ASP149",
+            "GLY150",
+            "TYR571",
+            "SER572",
+            "PHE574"
+          ],
+          "hotspot_string": "A16,A17,A18,A19,A21,A149,A150,A571,A572,A574",
+          "recommended_residues": [
+            18,
+            571,
+            19,
+            572,
+            17,
+            16,
+            150,
+            21
+          ],
+          "recommended_hotspot_string": "A18,A571,A19,A572,A17,A16,A150,A21",
+          "n_residues": 10,
+          "total_dsasa": -512.53,
+          "mean_dsasa": -51.25,
+          "max_dsasa": -20.79,
+          "min_dsasa": -102.68,
+          "total_abs_dsasa": 512.53,
+          "mean_abs_dsasa": 51.25,
+          "rank_score": 512.53,
+          "max_seed_ca_distance": 10.28,
+          "cluster_id": 1,
+          "label": "FL-ALL-CLOSE-01: LYS18"
+        },
+        {
+          "seed_residue": 89,
+          "seed_label": "MET89",
+          "seed_dsasa": -76.61,
+          "residues": [
+            84,
+            85,
+            87,
+            89,
+            90,
+            92,
+            93,
+            94,
+            95,
+            96
+          ],
+          "residue_labels": [
+            "GLU84",
+            "GLU85",
+            "SER87",
+            "MET89",
+            "GLU90",
+            "ILE92",
+            "SER93",
+            "ILE94",
+            "ILE95",
+            "GLU96"
+          ],
+          "hotspot_string": "A84,A85,A87,A89,A90,A92,A93,A94,A95,A96",
+          "recommended_residues": [
+            89,
+            92,
+            94,
+            90,
+            93,
+            85,
+            95,
+            87
+          ],
+          "recommended_hotspot_string": "A89,A92,A94,A90,A93,A85,A95,A87",
+          "n_residues": 10,
+          "total_dsasa": -380.52,
+          "mean_dsasa": -38.05,
+          "max_dsasa": -10.31,
+          "min_dsasa": -76.61,
+          "total_abs_dsasa": 380.52,
+          "mean_abs_dsasa": 38.05,
+          "rank_score": 380.52,
+          "max_seed_ca_distance": 10.86,
+          "cluster_id": 2,
+          "label": "FL-ALL-CLOSE-02: MET89"
+        },
+        {
+          "seed_residue": 491,
+          "seed_label": "HIS491",
+          "seed_dsasa": -120.38,
+          "residues": [
+            488,
+            491,
+            494
+          ],
+          "residue_labels": [
+            "GLU488",
+            "HIS491",
+            "GLN494"
+          ],
+          "hotspot_string": "A488,A491,A494",
+          "recommended_residues": [
+            491,
+            488,
+            494
+          ],
+          "recommended_hotspot_string": "A491,A488,A494",
+          "n_residues": 3,
+          "total_dsasa": -197.95,
+          "mean_dsasa": -65.98,
+          "max_dsasa": -10.04,
+          "min_dsasa": -120.38,
+          "total_abs_dsasa": 197.95,
+          "mean_abs_dsasa": 65.98,
+          "rank_score": 197.95,
+          "max_seed_ca_distance": 8.99,
+          "cluster_id": 3,
+          "label": "FL-ALL-CLOSE-03: HIS491"
+        },
+        {
+          "seed_residue": 255,
+          "seed_label": "ARG255",
+          "seed_dsasa": -43.9,
+          "residues": [
+            210,
+            211,
+            213,
+            216,
+            234,
+            253,
+            255,
+            257
+          ],
+          "residue_labels": [
+            "PRO210",
+            "VAL211",
+            "THR213",
+            "LEU216",
+            "GLN234",
+            "ARG253",
+            "ARG255",
+            "LYS257"
+          ],
+          "hotspot_string": "A210,A211,A213,A216,A234,A253,A255,A257",
+          "recommended_residues": [
+            255,
+            213,
+            210,
+            211,
+            253,
+            216,
+            257,
+            234
+          ],
+          "recommended_hotspot_string": "A255,A213,A210,A211,A253,A216,A257,A234",
+          "n_residues": 8,
+          "total_dsasa": -183.73,
+          "mean_dsasa": -22.97,
+          "max_dsasa": -11.02,
+          "min_dsasa": -43.9,
+          "total_abs_dsasa": 183.73,
+          "mean_abs_dsasa": 22.97,
+          "rank_score": 183.73,
+          "max_seed_ca_distance": 10.73,
+          "cluster_id": 4,
+          "label": "FL-ALL-CLOSE-04: ARG255"
+        },
+        {
+          "seed_residue": 639,
+          "seed_label": "ASP639",
+          "seed_dsasa": -78.23,
+          "residues": [
+            51,
+            53,
+            636,
+            639,
+            640
+          ],
+          "residue_labels": [
+            "SER51",
+            "LYS53",
+            "GLU636",
+            "ASP639",
+            "GLU640"
+          ],
+          "hotspot_string": "A51,A53,A636,A639,A640",
+          "recommended_residues": [
+            639,
+            53,
+            640,
+            51,
+            636
+          ],
+          "recommended_hotspot_string": "A639,A53,A640,A51,A636",
+          "n_residues": 5,
+          "total_dsasa": -178.52,
+          "mean_dsasa": -35.7,
+          "max_dsasa": -16.18,
+          "min_dsasa": -78.23,
+          "total_abs_dsasa": 178.52,
+          "mean_abs_dsasa": 35.7,
+          "rank_score": 178.52,
+          "max_seed_ca_distance": 8.84,
+          "cluster_id": 5,
+          "label": "FL-ALL-CLOSE-05: ASP639"
+        },
+        {
+          "seed_residue": 285,
+          "seed_label": "HIS285",
+          "seed_dsasa": -38.29,
+          "residues": [
+            285,
+            309,
+            310,
+            379,
+            455,
+            456,
+            652
+          ],
+          "residue_labels": [
+            "HIS285",
+            "SER309",
+            "SER310",
+            "GLN379",
+            "GLU455",
+            "LYS456",
+            "LEU652"
+          ],
+          "hotspot_string": "A285,A309,A310,A379,A455,A456,A652",
+          "recommended_residues": [
+            285,
+            455,
+            456,
+            310,
+            309,
+            652,
+            379
+          ],
+          "recommended_hotspot_string": "A285,A455,A456,A310,A309,A652,A379",
+          "n_residues": 7,
+          "total_dsasa": -155.1,
+          "mean_dsasa": -22.16,
+          "max_dsasa": -12.13,
+          "min_dsasa": -38.29,
+          "total_abs_dsasa": 155.1,
+          "mean_abs_dsasa": 22.16,
+          "rank_score": 155.1,
+          "max_seed_ca_distance": 11.85,
+          "cluster_id": 6,
+          "label": "FL-ALL-CLOSE-06: HIS285"
+        },
+        {
+          "seed_residue": 348,
+          "seed_label": "GLU348",
+          "seed_dsasa": -72.39,
+          "residues": [
+            346,
+            348,
+            349,
+            368
+          ],
+          "residue_labels": [
+            "LEU346",
+            "GLU348",
+            "LYS349",
+            "GLY368"
+          ],
+          "hotspot_string": "A346,A348,A349,A368",
+          "recommended_residues": [
+            348,
+            346,
+            368,
+            349
+          ],
+          "recommended_hotspot_string": "A348,A346,A368,A349",
+          "n_residues": 4,
+          "total_dsasa": -138.02,
+          "mean_dsasa": -34.5,
+          "max_dsasa": -14.92,
+          "min_dsasa": -72.39,
+          "total_abs_dsasa": 138.02,
+          "mean_abs_dsasa": 34.5,
+          "rank_score": 138.02,
+          "max_seed_ca_distance": 5.95,
+          "cluster_id": 7,
+          "label": "FL-ALL-CLOSE-07: GLU348"
+        },
+        {
+          "seed_residue": 515,
+          "seed_label": "LYS515",
+          "seed_dsasa": -28.42,
+          "residues": [
+            248,
+            515,
+            516
+          ],
+          "residue_labels": [
+            "ASN248",
+            "LYS515",
+            "GLN516"
+          ],
+          "hotspot_string": "A248,A515,A516",
+          "recommended_residues": [
+            515,
+            516,
+            248
+          ],
+          "recommended_hotspot_string": "A515,A516,A248",
+          "n_residues": 3,
+          "total_dsasa": -76.85,
+          "mean_dsasa": -25.62,
+          "max_dsasa": -21.79,
+          "min_dsasa": -28.42,
+          "total_abs_dsasa": 76.85,
+          "mean_abs_dsasa": 25.62,
+          "rank_score": 76.85,
+          "max_seed_ca_distance": 10.43,
+          "cluster_id": 8,
+          "label": "FL-ALL-CLOSE-08: LYS515"
+        }
+      ]
+    }
+  ],
+  "hotspot_geometry_comparison": {
+    "reference": "8FD9 kinase-domain holo chain A versus full-length AF3 holo chain A",
+    "fl_to_kd_alignment_rmsd_ca": 0.844,
+    "patches": [
+      {
+        "patch": "patch1_clobe_compact",
+        "residues": [
+          516,
+          544,
+          551,
+          555,
+          572,
+          573,
+          574,
+          517
+        ],
+        "observed_count": 8,
+        "pairwise_distance_rmsd": 0.512,
+        "mean_ca_shift_after_kd_alignment": 0.483,
+        "max_ca_shift_after_kd_alignment": 0.985,
+        "kd_radius_gyration": 9.465,
+        "fl_radius_gyration": 9.749
+      },
+      {
+        "patch": "patch3_alphaC_compact",
+        "residues": [
+          485,
+          488,
+          491,
+          484,
+          490,
+          493,
+          620,
+          483
+        ],
+        "observed_count": 8,
+        "pairwise_distance_rmsd": 1.476,
+        "mean_ca_shift_after_kd_alignment": 2.147,
+        "max_ca_shift_after_kd_alignment": 5.58,
+        "kd_radius_gyration": 7.67,
+        "fl_radius_gyration": 7.807
+      },
+      {
+        "patch": "patch4_nlobe",
+        "residues": [
+          398,
+          400,
+          408,
+          425,
+          466,
+          409,
+          418,
+          439
+        ],
+        "observed_count": 8,
+        "pairwise_distance_rmsd": 0.32,
+        "mean_ca_shift_after_kd_alignment": 0.521,
+        "max_ca_shift_after_kd_alignment": 0.845,
+        "kd_radius_gyration": 11.995,
+        "fl_radius_gyration": 11.859
+      },
+      {
+        "patch": "full_length_survivor_clobe",
+        "residues": [
+          555,
+          566,
+          567,
+          569,
+          570,
+          573,
+          603,
+          607,
+          608,
+          611,
+          613,
+          615
+        ],
+        "observed_count": 12,
+        "pairwise_distance_rmsd": 0.482,
+        "mean_ca_shift_after_kd_alignment": 0.57,
+        "max_ca_shift_after_kd_alignment": 0.985,
+        "kd_radius_gyration": 7.867,
+        "fl_radius_gyration": 7.809
+      }
+    ]
+  },
+  "outputs": {
+    "csv": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_af3_dsasa.csv",
+    "holo_cif": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_holo_af3.cif",
+    "apo_cif": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_apo_af3.cif",
+    "kd_holo_cif": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/kinase_domain_8fd9_holo.cif"
+  }
+};
+const PATCH_DEFS = {
+  "legacy_kd_p1_clobe": {
+    "key": "legacy_kd_p1_clobe",
+    "label": "Legacy KD-P1: C-lobe compact",
+    "residues": [
+      516,
+      544,
+      551,
+      555,
+      572,
+      573,
+      574,
+      517
+    ],
+    "color": "#38bdf8",
+    "category": "legacy"
+  },
+  "legacy_kd_p3_alphac": {
+    "key": "legacy_kd_p3_alphac",
+    "label": "Legacy KD-P3: alphaC/HRD compact",
+    "residues": [
+      485,
+      488,
+      491,
+      484,
+      490,
+      493,
+      620,
+      483
+    ],
+    "color": "#fb923c",
+    "category": "legacy"
+  },
+  "legacy_kd_p4_nlobe": {
+    "key": "legacy_kd_p4_nlobe",
+    "label": "Legacy KD-P4: N-lobe compact",
+    "residues": [
+      398,
+      400,
+      408,
+      425,
+      466,
+      409,
+      418,
+      439
+    ],
+    "color": "#a78bfa",
+    "category": "legacy"
+  },
+  "fl_survivor_clobe": {
+    "key": "fl_survivor_clobe",
+    "label": "FL-survivor C-lobe lead footprint",
+    "residues": [
+      555,
+      566,
+      567,
+      569,
+      570,
+      573,
+      603,
+      607,
+      608,
+      611,
+      613,
+      615
+    ],
+    "color": "#4ade80",
+    "category": "legacy"
+  },
+  "fl_kd_drug_opening_1": {
+    "key": "fl_kd_drug_opening_1",
+    "label": "FL-KD-OPEN-01: MET489",
+    "residues": [
+      489,
+      490,
+      593,
+      487,
+      492,
+      484
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_2": {
+    "key": "fl_kd_drug_opening_2",
+    "label": "FL-KD-OPEN-02: TYR617",
+    "residues": [
+      617,
+      588,
+      624,
+      618
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_3": {
+    "key": "fl_kd_drug_opening_3",
+    "label": "FL-KD-OPEN-03: GLU444",
+    "residues": [
+      444,
+      448
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_4": {
+    "key": "fl_kd_drug_opening_4",
+    "label": "FL-KD-OPEN-04: TYR551",
+    "residues": [
+      551,
+      543
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_5": {
+    "key": "fl_kd_drug_opening_5",
+    "label": "FL-KD-OPEN-05: GLN496",
+    "residues": [
+      496,
+      497
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_6": {
+    "key": "fl_kd_drug_opening_6",
+    "label": "FL-KD-OPEN-06: GLN424",
+    "residues": [
+      424
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_7": {
+    "key": "fl_kd_drug_opening_7",
+    "label": "FL-KD-OPEN-07: LEU528",
+    "residues": [
+      528,
+      531
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_drug_opening_8": {
+    "key": "fl_kd_drug_opening_8",
+    "label": "FL-KD-OPEN-08: PRO399",
+    "residues": [
+      399
+    ],
+    "color": "#f97316",
+    "category": "Full-length kinase-domain drug-opened patches",
+    "selection_rule": "Select residue id 391-659 with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_1": {
+    "key": "fl_all_drug_opening_1",
+    "label": "FL-ALL-OPEN-01: MET489",
+    "residues": [
+      489,
+      490,
+      593,
+      487,
+      492,
+      484
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_2": {
+    "key": "fl_all_drug_opening_2",
+    "label": "FL-ALL-OPEN-02: TYR617",
+    "residues": [
+      617,
+      588,
+      624,
+      618
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_3": {
+    "key": "fl_all_drug_opening_3",
+    "label": "FL-ALL-OPEN-03: LYS26",
+    "residues": [
+      26,
+      24,
+      27,
+      39,
+      15
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_4": {
+    "key": "fl_all_drug_opening_4",
+    "label": "FL-ALL-OPEN-04: GLU444",
+    "residues": [
+      444,
+      448
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_5": {
+    "key": "fl_all_drug_opening_5",
+    "label": "FL-ALL-OPEN-05: ASP107",
+    "residues": [
+      107,
+      161,
+      60
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_6": {
+    "key": "fl_all_drug_opening_6",
+    "label": "FL-ALL-OPEN-06: SER378",
+    "residues": [
+      378,
+      376,
+      380,
+      298
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_7": {
+    "key": "fl_all_drug_opening_7",
+    "label": "FL-ALL-OPEN-07: THR354",
+    "residues": [
+      354,
+      352,
+      273,
+      272
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_opening_8": {
+    "key": "fl_all_drug_opening_8",
+    "label": "FL-ALL-OPEN-08: TYR551",
+    "residues": [
+      551,
+      543
+    ],
+    "color": "#38bdf8",
+    "category": "Full-length all-domain drug-opened patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo >= +10.0 A^2 and holo SASA >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_1": {
+    "key": "fl_kd_absolute_shift_1",
+    "label": "FL-KD-DIFF-01: HIS491",
+    "residues": [
+      491,
+      489,
+      490,
+      488,
+      593,
+      487
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_2": {
+    "key": "fl_kd_absolute_shift_2",
+    "label": "FL-KD-DIFF-02: TYR571",
+    "residues": [
+      571,
+      572,
+      574
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_3": {
+    "key": "fl_kd_absolute_shift_3",
+    "label": "FL-KD-DIFF-03: TYR551",
+    "residues": [
+      551,
+      544,
+      413,
+      520
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_4": {
+    "key": "fl_kd_absolute_shift_4",
+    "label": "FL-KD-DIFF-04: ASP639",
+    "residues": [
+      639,
+      640
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_5": {
+    "key": "fl_kd_absolute_shift_5",
+    "label": "FL-KD-DIFF-05: TYR617",
+    "residues": [
+      617,
+      614
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_6": {
+    "key": "fl_kd_absolute_shift_6",
+    "label": "FL-KD-DIFF-06: GLU444",
+    "residues": [
+      444,
+      448
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_7": {
+    "key": "fl_kd_absolute_shift_7",
+    "label": "FL-KD-DIFF-07: LYS515",
+    "residues": [
+      515,
+      516
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_kd_absolute_shift_8": {
+    "key": "fl_kd_absolute_shift_8",
+    "label": "FL-KD-DIFF-08: GLU455",
+    "residues": [
+      455,
+      456
+    ],
+    "color": "#a78bfa",
+    "category": "Full-length kinase-domain absolute-difference patches",
+    "selection_rule": "Select residue id 391-659 with |dSASA_holo_minus_apo| >= 20.0 A^2 and max(holo SASA, apo SASA) >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_1": {
+    "key": "fl_all_drug_closing_1",
+    "label": "FL-ALL-CLOSE-01: LYS18",
+    "residues": [
+      18,
+      571,
+      19,
+      572,
+      17,
+      16,
+      150,
+      21
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_2": {
+    "key": "fl_all_drug_closing_2",
+    "label": "FL-ALL-CLOSE-02: MET89",
+    "residues": [
+      89,
+      92,
+      94,
+      90,
+      93,
+      85,
+      95,
+      87
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_3": {
+    "key": "fl_all_drug_closing_3",
+    "label": "FL-ALL-CLOSE-03: HIS491",
+    "residues": [
+      491,
+      488,
+      494
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_4": {
+    "key": "fl_all_drug_closing_4",
+    "label": "FL-ALL-CLOSE-04: ARG255",
+    "residues": [
+      255,
+      213,
+      210,
+      211,
+      253,
+      216,
+      257,
+      234
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_5": {
+    "key": "fl_all_drug_closing_5",
+    "label": "FL-ALL-CLOSE-05: ASP639",
+    "residues": [
+      639,
+      53,
+      640,
+      51,
+      636
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_6": {
+    "key": "fl_all_drug_closing_6",
+    "label": "FL-ALL-CLOSE-06: HIS285",
+    "residues": [
+      285,
+      455,
+      456,
+      310,
+      309,
+      652,
+      379
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_7": {
+    "key": "fl_all_drug_closing_7",
+    "label": "FL-ALL-CLOSE-07: GLU348",
+    "residues": [
+      348,
+      346,
+      368,
+      349
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  },
+  "fl_all_drug_closing_8": {
+    "key": "fl_all_drug_closing_8",
+    "label": "FL-ALL-CLOSE-08: LYS515",
+    "residues": [
+      515,
+      516,
+      248
+    ],
+    "color": "#ef4444",
+    "category": "Full-length drug-buried patches",
+    "selection_rule": "Select all full-length BTK residues with dSASA_holo_minus_apo <= -10.0 A^2 and apo SASA >= 20.0 A^2."
+  }
+};
+const PATCH_ORDER = ["legacy_kd_p1_clobe", "legacy_kd_p3_alphac", "legacy_kd_p4_nlobe", "fl_survivor_clobe", "fl_kd_drug_opening_1", "fl_kd_drug_opening_2", "fl_kd_drug_opening_3", "fl_kd_drug_opening_4", "fl_kd_drug_opening_5", "fl_kd_drug_opening_6", "fl_kd_drug_opening_7", "fl_kd_drug_opening_8", "fl_all_drug_opening_1", "fl_all_drug_opening_2", "fl_all_drug_opening_3", "fl_all_drug_opening_4", "fl_all_drug_opening_5", "fl_all_drug_opening_6", "fl_all_drug_opening_7", "fl_all_drug_opening_8", "fl_kd_absolute_shift_1", "fl_kd_absolute_shift_2", "fl_kd_absolute_shift_3", "fl_kd_absolute_shift_4", "fl_kd_absolute_shift_5", "fl_kd_absolute_shift_6", "fl_kd_absolute_shift_7", "fl_kd_absolute_shift_8", "fl_all_drug_closing_1", "fl_all_drug_closing_2", "fl_all_drug_closing_3", "fl_all_drug_closing_4", "fl_all_drug_closing_5", "fl_all_drug_closing_6", "fl_all_drug_closing_7", "fl_all_drug_closing_8"];
+const ELEMENT_COLORS = {
+  C: '#9ca3af',
+  N: '#3b82f6',
+  O: '#ef4444',
+  H: '#ffffff',
+  S: '#facc15',
+  P: '#f97316'
+};
+let geometryFullMode = 'holo';
+function firstAlgorithmicPatch() {
+  const preferred = PATCH_ORDER.find(key => key.startsWith('fl_kd_drug_opening_'));
+  return preferred || PATCH_ORDER[0];
+}
+let displayedPatchKey = firstAlgorithmicPatch();
+function patchDef(key) {
+  return PATCH_DEFS[key] || PATCH_DEFS[PATCH_ORDER[0]];
+}
+function elementSticks(viewer, selection, radius) {
+  Object.entries(ELEMENT_COLORS).forEach(([elem, color]) => {
+    viewer.addStyle({...selection, elem:elem}, {stick:{color:color, radius:radius}});
+  });
+}
+function colorPatch(viewer, patch) {
+  if (!patch || !patch.residues || patch.residues.length === 0) return;
+  patch.residues.forEach(resi => {
+    elementSticks(viewer, {chain:'A', resi:resi}, 0.18);
+    viewer.addStyle({chain:'A', resi:resi, atom:'CA'}, {sphere:{color:patch.color || '#38bdf8', radius:0.55}});
+  });
+}
+function colorLigand(viewer) {
+  elementSticks(viewer, {chain:'C'}, 0.25);
+  viewer.addStyle({chain:'C', elem:'CL'}, {stick:{color:'#22c55e', radius:0.25}});
+}
+function patchResidueText(patch) {
+  return (patch.residues || []).map(r => 'A' + r).join(', ');
+}
+function loadViewer(id, path, statusId) {
+  const status = document.getElementById(statusId);
+  const patch = patchDef(displayedPatchKey);
+  fetch(path).then(resp => {
+    if (!resp.ok) throw new Error('missing');
+    return resp.text();
+  }).then(cif => {
+    const viewer = $3Dmol.createViewer(document.getElementById(id), {backgroundColor:'#0f172a'});
+    viewer.addModel(cif, 'cif');
+    viewer.setStyle({chain:'A'}, {cartoon:{color:'#94a3b8'}});
+    colorLigand(viewer);
+    colorPatch(viewer, patch);
+    viewer.zoomTo({chain:'A', resi:patch.residues});
+    viewer.render();
+    status.textContent = `${patch.label}: ${patchResidueText(patch)}. Sticks are element-colored; CA spheres mark hotspot membership.`;
+  }).catch(() => {
+    status.textContent = 'Structure pending: AF3 inference or dSASA analysis has not copied this CIF yet.';
+  });
+}
+function renderFullViewers() {
+  loadViewer('viewerHolo', 'full_length_dsasa/full_length_holo_af3.cif', 'holoStatus');
+  loadViewer('viewerApo', 'full_length_dsasa/full_length_apo_af3.cif', 'apoStatus');
+}
+function renderGeometryViewer(id, path, statusId, patchKey, title) {
+  const status = document.getElementById(statusId);
+  const patch = patchDef(patchKey);
+  fetch(path).then(resp => {
+    if (!resp.ok) throw new Error('missing');
+    return resp.text();
+  }).then(cif => {
+    const viewer = $3Dmol.createViewer(document.getElementById(id), {backgroundColor:'#0f172a'});
+    viewer.addModel(cif, 'cif');
+    viewer.setStyle({chain:'A'}, {cartoon:{color:'#94a3b8'}});
+    colorLigand(viewer);
+    colorPatch(viewer, patch);
+    viewer.zoomTo({chain:'A', resi:patch.residues});
+    viewer.render();
+    status.textContent = `${title}: ${patch.label} (${patchResidueText(patch)})`;
+  }).catch(() => {
+    status.textContent = `${title} structure pending or unavailable.`;
+  });
+}
+function renderGeometryPair() {
+  const patchKey = document.getElementById('geometryPatchSelect').value;
+  const fullPath = geometryFullMode === 'holo'
+    ? 'full_length_dsasa/full_length_holo_af3.cif'
+    : 'full_length_dsasa/full_length_apo_af3.cif';
+  const fullTitle = geometryFullMode === 'holo' ? 'Full-Length AF3 Holo' : 'Full-Length AF3 Apo';
+  document.getElementById('geometryFullTitle').textContent = fullTitle;
+  renderGeometryViewer('viewerKDGeometry', 'full_length_dsasa/kinase_domain_8fd9_holo.cif', 'kdGeometryStatus', patchKey, '8FD9 KD holo');
+  renderGeometryViewer('viewerFLGeometry', fullPath, 'flGeometryStatus', patchKey, fullTitle);
+}
+document.getElementById('geometryPatchSelect').addEventListener('change', renderGeometryPair);
+document.getElementById('fullPatchSelect').value = displayedPatchKey;
+document.getElementById('geometryPatchSelect').value = displayedPatchKey;
+document.getElementById('fullPatchSelect').addEventListener('change', () => {
+  displayedPatchKey = document.getElementById('fullPatchSelect').value;
+  document.getElementById('geometryPatchSelect').value = displayedPatchKey;
+  renderFullViewers();
+  renderGeometryPair();
+});
+document.getElementById('geomHoloBtn').addEventListener('click', () => {
+  geometryFullMode = 'holo';
+  document.getElementById('geomHoloBtn').classList.add('active');
+  document.getElementById('geomApoBtn').classList.remove('active');
+  renderGeometryPair();
+});
+document.getElementById('geomApoBtn').addEventListener('click', () => {
+  geometryFullMode = 'apo';
+  document.getElementById('geomApoBtn').classList.add('active');
+  document.getElementById('geomHoloBtn').classList.remove('active');
+  renderGeometryPair();
+});
+renderFullViewers();
+renderGeometryPair();
+</script>
+</body>
+</html>

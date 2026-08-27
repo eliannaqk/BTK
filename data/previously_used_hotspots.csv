@@ -1,0 +1,34 @@
+set_id,lobe,pdb_author_residue,exact_target_position,exact_target_residue,canonical_full_length_residue,previously_used,state_evidence,note
+nlobe_overlap,N-lobe,424,30,Q,Q,true,mixed,round023_N-lobe_overlap_campaign
+nlobe_overlap,N-lobe,444,50,E,E,true,mixed,round023_N-lobe_overlap_campaign
+nlobe_overlap,N-lobe,448,54,V,V,true,mixed,round023_N-lobe_overlap_campaign
+alphac_overlap,N/C transition,484,90,N,N,true,full_length_incompatible,strong_KD_selectivity_but_full_length_failure
+alphac_overlap,N/C transition,490,96,R,R,true,full_length_incompatible,strong_KD_selectivity_but_full_length_failure
+alphac_overlap,N/C transition,492,98,R,R,true,full_length_incompatible,strong_KD_selectivity_but_full_length_failure
+alphac_overlap,N/C transition,497,103,Q,Q,true,full_length_incompatible,strong_KD_selectivity_but_full_length_failure
+clobe_surface,C-lobe,543,149,T,S,true,three_context_positive,engineered_T149_maps_to_canonical_S543
+clobe_surface,C-lobe,544,150,R,R,true,holo_surface_only,not_consistently_state_open
+clobe_surface,C-lobe,547,153,L,L,true,holo_surface_only,not_consistently_state_open
+clobe_surface,C-lobe,548,154,D,D,true,holo_surface_only,also_patch1_edge
+clobe_surface,C-lobe,549,155,D,D,true,holo_surface_only,not_consistently_state_open
+clobe_surface,C-lobe,550,156,E,E,true,holo_surface_only,not_consistently_state_open
+clobe_surface,C-lobe,551,157,Y,Y,true,three_context_positive,state_supported_anchor_and_patch1_edge
+clobe_surface,C-lobe,552,158,T,T,true,holo_surface_only,not_consistently_state_open
+clobe_surface,C-lobe,553,159,S,S,true,holo_surface_only,not_consistently_state_open
+patch1_edge,C-lobe,560,166,P,P,true,mixed,round023_patch1_edge_campaign
+legacy_clobe,C-lobe,555,161,T,V,true,state_conserved,engineered_T_maps_to_canonical_V
+legacy_clobe,C-lobe,566,172,P,P,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,567,173,E,E,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,569,175,L,L,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,570,176,M,M,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,573,179,K,K,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,603,209,N,N,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,607,213,A,A,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,608,214,E,E,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,611,217,A,A,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,613,219,G,G,true,state_conserved,full_length_survivor_footprint
+legacy_clobe,C-lobe,615,221,R,R,true,state_conserved,full_length_survivor_footprint
+distal_clobe,C-lobe,595,201,K,K,true,mixed,distal_C-lobe_campaign
+distal_clobe,C-lobe,617,223,P,Y,true,identity_mismatch,engineered_P223_maps_to_canonical_Y617
+distal_clobe,C-lobe,618,224,R,R,true,mixed,distal_C-lobe_campaign
+distal_clobe,C-lobe,624,230,E,E,true,mixed,distal_C-lobe_campaign

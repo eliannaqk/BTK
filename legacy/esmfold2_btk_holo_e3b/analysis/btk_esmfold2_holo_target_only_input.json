@@ -1,0 +1,27 @@
+{
+  "name": "btk_8fd9_xqq_target_only",
+  "dialect": "alphafold3",
+  "version": 4,
+  "modelSeeds": [0],
+  "sequences": [
+    {
+      "protein": {
+        "id": "A",
+        "sequence": "MEIDPKDLTFLKELGTGQFGVVKYGKWRGQYDVAIRMIREGSMSEDEFIEEAKVMMNLSHEKLVQLYGVCTKQRPIFIITEYMANGCLLNYLREMRHRFQTQQLLEMCKDVCEAMEYLESKQFLHRDLAARNCLVNDQGVVKVSDFGMTRYVLDDEYTSSTGSKFPVKWASPEVLMYSKFSSKSDIWAFGVLMWEIYSLGKMPYERFTNSETAEHIAQGLRLPRPHLASERVYTIMYSCWHEKADERPSFKILLSNILDVMDEESHHHHHH",
+        "modifications": [],
+        "unpairedMsa": null,
+        "pairedMsa": null,
+        "templates": null
+      }
+    },
+    {
+      "ligand": {
+        "id": "L",
+        "ccdCodes": ["XQQ"]
+      }
+    }
+  ],
+  "bondedAtomPairs": null,
+  "userCCD": null,
+  "userCCDPath": null
+}

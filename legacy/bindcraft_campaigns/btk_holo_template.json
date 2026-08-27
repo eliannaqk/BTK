@@ -1,0 +1,28 @@
+{
+  "dialect": "alphafold3",
+  "version": 4,
+  "name": "btk_holo_template",
+  "sequences": [
+    {
+      "proteinChain": {
+        "name": "target",
+        "sequence": "MEIDPKDLTFLKELGTGQFGVVKYGKWRGQYDVAIRMIREGSMSEDEFIEEAKVMMNLSHEKLVQLYGVCTKQRPIFIITEYMANGCLLNYLREMRHRFQTQQLLEMCKDVCEAMEYLESKQFLHRDLAARNCLVNDQGVVKVSDFGMTRYVLDDEYTSSTGSKFPVKWASPEVLMYSKFSSKSDIWAFGVLMWEIYSLGKMPYERFTNSETAEHIAQGLRLPRPHLASERVYTIMYSCWHEKADERPSFKILLSNILDVMDEESHHHHHH",
+        "structureTemplate": {
+          "mmcifPath": "/home/eqk3/MDK_mber/BTK/data/btk/templates/8fd9_chainA.cif",
+          "chain": "A"
+        }
+      }
+    },
+    {
+      "proteinChain": {
+        "name": "binder",
+        "sequence": "VVHPLACEHOLDER"
+      }
+    },
+    {
+      "ligand": {
+        "ccdCodes": ["XQQ"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+output:
+  dir: /home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_patch1_clobe_flsurv_devclean
+  skip_animations: false
+  skip_pickle: false
+  skip_png: false
+target:
+  pdb: /home/eqk3/MDK_mber/BTK/data/btk/structures/pdb/8fd9_btk_chainA.pdb
+  name: BTK_8FD9_patch1_clobe_flsurv_devclean
+  chains: A
+  hotspots:
+    - A555
+    - A566
+    - A567
+    - A569
+    - A570
+    - A573
+    - A603
+    - A607
+    - A608
+    - A611
+    - A613
+    - A615
+binder:
+  masked_sequence: EVQLVESGGGLVQPGGSLRLSCAASG*********WFRQAPGKEREF***********NADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYC****************WGQGTLVTVSS
+stopping:
+  num_accepted: 100
+  max_trajectories: 3000
+filters:
+  min_iptm: 0.75
+  min_plddt: 0.7
+template:
+  sampling_temperature: 0.1
+  bias_temperature: 0.7
+trajectory:
+  update_esm_bias: true
+  hard_iters: 5
+  pssm_iters: 10
+  greedy_tries: 10
+  lead_optimization:
+    enabled: true
+    lead_sequence: EVQLVESGGGLVQPGGSLRLSCAASGFNISSYYMSWFRQAPGKEREFLAVIFISGDTDNADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYCARFGGGHGGGYYGFDIWGQGTLVTVSS
+    freeze_range:
+      - 0.35
+      - 0.65
+    temp_range:
+      - 1.5
+      - 5.0
+    cdrs: cdr123
+    cdr_positions:
+      - 26
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+      - 47
+      - 48
+      - 49
+      - 50
+      - 51
+      - 52
+      - 53
+      - 54
+      - 55
+      - 56
+      - 57
+      - 95
+      - 96
+      - 97
+      - 98
+      - 99
+      - 100
+      - 101
+      - 102
+      - 103
+      - 104
+      - 105
+      - 106
+      - 107
+      - 108
+      - 109
+      - 110
+    seed: 2650155
+loss:
+  weights_iptm: 0.1
+  weights_iptm_energy: 1.0
+  iptmenergy_lambda: 1.0
+  weights_pae_inter: 1.2
+  weights_con_inter: 0.6
+  weights_con_intra: 1.25
+  weights_hbond: 2.5
+  weights_salt_bridge: 2.0
+wandb:
+  project: BTK_bindecraft_campaigns
+  entity: eqk3
+  group: btk_patch1_clobe_flsurv_devclean
+  name: patch1_clobe_flsurv_devclean
+  job_type: campaign
+  tags:
+    - btk
+    - bindecraft
+    - patch1_clobe
+    - full_length_survivor_footprint
+    - lead_opt_2650155_binder4
+    - devclean_cdr1_glyco_free
+    - iptm_energy_1p0
+    - con_intra_1p25

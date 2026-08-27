@@ -1,0 +1,7 @@
+website/btk_cif_data.json linguist-generated=true
+website/btk_fl_cif_data.json linguist-generated=true
+website/3Dmol-min.js linguist-vendored=true
+*.cif text
+*.fasta text
+*.csv -text
+*.tsv -text

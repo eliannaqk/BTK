@@ -1,0 +1,30 @@
+{
+  "schema": "btk_tki_conditional_filter_v1",
+  "metric": "AlphaFold3 chain_pair_iptm[target A][binder B]",
+  "ligand_component": "C",
+  "ligand_excluded_from_interface_metric": true,
+  "gates": [
+    {
+      "stage": "kd_holo",
+      "minimum_chain_pair_iptm": 0.8,
+      "minimum_hotspot_contacts": 2
+    },
+    {
+      "stage": "kd_apo",
+      "maximum_chain_pair_iptm_exclusive": 0.8,
+      "minimum_holo_minus_apo_exclusive": 0.05
+    },
+    {
+      "stage": "full_length_holo",
+      "minimum_global_iptm": 0.8,
+      "minimum_chain_pair_iptm": 0.8,
+      "require_contact_consistency": true
+    },
+    {
+      "stage": "full_length_apo",
+      "required_before_experimental_order": true,
+      "minimum_holo_minus_apo_exclusive": 0.05
+    }
+  ],
+  "claim_boundary": "Computational pass is prioritization only; matched experimental holo binding and apo non-binding are required."
+}

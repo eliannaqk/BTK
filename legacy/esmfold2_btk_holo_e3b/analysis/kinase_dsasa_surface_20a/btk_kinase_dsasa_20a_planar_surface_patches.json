@@ -1,0 +1,1014 @@
+{
+  "connected_surface_components": [
+    {
+      "component_rank": 1,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        520,
+        521,
+        543,
+        544
+      ],
+      "covering_center_target_positions": [
+        126,
+        127,
+        149,
+        150
+      ],
+      "crystal_meaningful_member_count": 4,
+      "exact_esm_dsasa_sum": 56.367,
+      "exact_esm_holo_sasa_sum": 534.817,
+      "full_length_meaningful_member_count": 3,
+      "maximum_member_pair_ca_distance_angstrom": 27.155,
+      "meaningful_exact_esm_member_count": 9,
+      "member_pdb_residues": [
+        513,
+        520,
+        521,
+        543,
+        544,
+        550,
+        551,
+        553,
+        576
+      ],
+      "member_residue_labels": [
+        "GLU119",
+        "ARG126",
+        "ASP127",
+        "THR149",
+        "ARG150",
+        "GLU156",
+        "TYR157",
+        "SER159",
+        "SER182"
+      ],
+      "member_target_positions": [
+        119,
+        126,
+        127,
+        149,
+        150,
+        156,
+        157,
+        159,
+        182
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 14.397,
+      "three_source_meaningful_member_count": 1
+    },
+    {
+      "component_rank": 2,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        450,
+        451,
+        459,
+        461
+      ],
+      "covering_center_target_positions": [
+        56,
+        57,
+        65,
+        67
+      ],
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_sum": 33.194,
+      "exact_esm_holo_sasa_sum": 299.571,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 9.777,
+      "meaningful_exact_esm_member_count": 4,
+      "member_pdb_residues": [
+        450,
+        451,
+        459,
+        461
+      ],
+      "member_residue_labels": [
+        "MET56",
+        "ASN57",
+        "GLN65",
+        "TYR67"
+      ],
+      "member_target_positions": [
+        56,
+        57,
+        65,
+        67
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 7.947,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 3,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        406,
+        407,
+        409
+      ],
+      "covering_center_target_positions": [
+        12,
+        13,
+        15
+      ],
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_sum": 19.616,
+      "exact_esm_holo_sasa_sum": 272.075,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 9.258,
+      "meaningful_exact_esm_member_count": 3,
+      "member_pdb_residues": [
+        406,
+        407,
+        409
+      ],
+      "member_residue_labels": [
+        "LYS12",
+        "GLU13",
+        "GLY15"
+      ],
+      "member_target_positions": [
+        12,
+        13,
+        15
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 5.818,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 4,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        656,
+        660
+      ],
+      "covering_center_target_positions": [
+        262,
+        266
+      ],
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_sum": 16.95,
+      "exact_esm_holo_sasa_sum": 210.01,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 6.369,
+      "meaningful_exact_esm_member_count": 2,
+      "member_pdb_residues": [
+        656,
+        660
+      ],
+      "member_residue_labels": [
+        "ASP262",
+        "HIS266"
+      ],
+      "member_target_positions": [
+        262,
+        266
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 6.369,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 5,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        412
+      ],
+      "covering_center_target_positions": [
+        18
+      ],
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_sum": 9.809,
+      "exact_esm_holo_sasa_sum": 61.782,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        412
+      ],
+      "member_residue_labels": [
+        "GLN18"
+      ],
+      "member_target_positions": [
+        18
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 6,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        628
+      ],
+      "covering_center_target_positions": [
+        234
+      ],
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_sum": 9.345,
+      "exact_esm_holo_sasa_sum": 92.671,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        628
+      ],
+      "member_residue_labels": [
+        "THR234"
+      ],
+      "member_target_positions": [
+        234
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 7,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        605
+      ],
+      "covering_center_target_positions": [
+        211
+      ],
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_sum": 8.966,
+      "exact_esm_holo_sasa_sum": 80.819,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        605
+      ],
+      "member_residue_labels": [
+        "GLU211"
+      ],
+      "member_target_positions": [
+        211
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 8,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        621
+      ],
+      "covering_center_target_positions": [
+        227
+      ],
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_sum": 8.606,
+      "exact_esm_holo_sasa_sum": 71.628,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        621
+      ],
+      "member_residue_labels": [
+        "LEU227"
+      ],
+      "member_target_positions": [
+        227
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 9,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        440
+      ],
+      "covering_center_target_positions": [
+        46
+      ],
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_sum": 6.901,
+      "exact_esm_holo_sasa_sum": 115.606,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        440
+      ],
+      "member_residue_labels": [
+        "ASP46"
+      ],
+      "member_target_positions": [
+        46
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 10,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        596
+      ],
+      "covering_center_target_positions": [
+        202
+      ],
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_sum": 5.677,
+      "exact_esm_holo_sasa_sum": 87.95,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        596
+      ],
+      "member_residue_labels": [
+        "MET202"
+      ],
+      "member_target_positions": [
+        202
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "component_rank": 11,
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "covering_center_pdb_residues": [
+        481
+      ],
+      "covering_center_target_positions": [
+        87
+      ],
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_sum": 5.636,
+      "exact_esm_holo_sasa_sum": 35.391,
+      "full_length_meaningful_member_count": 0,
+      "maximum_member_pair_ca_distance_angstrom": 0.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        481
+      ],
+      "member_residue_labels": [
+        "CYS87"
+      ],
+      "member_target_positions": [
+        87
+      ],
+      "minimum_member_center_maximum_ca_distance_angstrom": 0.0,
+      "three_source_meaningful_member_count": 0
+    }
+  ],
+  "meaningful_all_three_source_residue_count": 1,
+  "meaningful_exact_esmfold2_residue_count": 25,
+  "method": {
+    "connected_surface_components": {
+      "connection_ca_angstrom": 9.0,
+      "coverage_radius_ca_angstrom": 20.0,
+      "meaning": "meaningful exact-target residues joined by local CA steps, with a 20 A single-center coverage check"
+    },
+    "context_sources": {
+      "crystal_kd": "/home/eqk3/MDK_mber/BTK/data/btk/dsasa_analysis_results.csv",
+      "full_length_af3": "/home/eqk3/MDK_mber/BTK/reports/full_length_dsasa/full_length_af3_dsasa.csv"
+    },
+    "exact_target": "five matched target-only ESMFold2 BTK+XQQ versus BTK apo folds",
+    "in_plane_radius_angstrom": 20.0,
+    "minimum_outward_normal_cosine": 0.25,
+    "patch_geometry": "greedy non-transitive local surface-plane neighborhoods of meaningful exact-target residues; each plane normal is its CA-to-SASA-weighted-exposed-atom-centroid outward vector",
+    "pdb_mapping": "exact target position + 394",
+    "plane_half_thickness_angstrom": 7.0,
+    "primary_meaningful_definition": {
+      "holo_sasa_at_least_a2": 20.0,
+      "mean_dsasa_holo_minus_apo_at_least_a2": 5.0,
+      "positive_dsasa_fraction_at_least": 0.8
+    },
+    "raw_ca_sphere_diagnostic": "separate output; not suitable for epitope selection on its own"
+  },
+  "model_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "planar_patches": [
+    {
+      "center_pdb_residue": 551,
+      "center_residue": "TYR",
+      "center_target_position": 157,
+      "crystal_dsasa_sum": 31.5,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 6.733,
+      "exact_esm_dsasa_sum": 13.466,
+      "exact_esm_holo_sasa_sum": 102.061,
+      "full_length_dsasa_sum": 49.59,
+      "full_length_meaningful_member_count": 1,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 2,
+      "member_pdb_residues": [
+        521,
+        551
+      ],
+      "member_residue_labels": [
+        "ASP127",
+        "TYR157"
+      ],
+      "member_target_positions": [
+        127,
+        157
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 1,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 1
+    },
+    {
+      "center_pdb_residue": 450,
+      "center_residue": "MET",
+      "center_target_position": 56,
+      "crystal_dsasa_sum": -24.58,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 9.249,
+      "exact_esm_dsasa_sum": 27.748,
+      "exact_esm_holo_sasa_sum": 176.31,
+      "full_length_dsasa_sum": -0.03,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 3,
+      "member_pdb_residues": [
+        450,
+        459,
+        461
+      ],
+      "member_residue_labels": [
+        "MET56",
+        "GLN65",
+        "TYR67"
+      ],
+      "member_target_positions": [
+        56,
+        65,
+        67
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 2,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 628,
+      "center_residue": "THR",
+      "center_target_position": 234,
+      "crystal_dsasa_sum": -32.25,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 7.49,
+      "exact_esm_dsasa_sum": 22.469,
+      "exact_esm_holo_sasa_sum": 181.426,
+      "full_length_dsasa_sum": 5.68,
+      "full_length_meaningful_member_count": 1,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 3,
+      "member_pdb_residues": [
+        513,
+        576,
+        628
+      ],
+      "member_residue_labels": [
+        "GLU119",
+        "SER182",
+        "THR234"
+      ],
+      "member_target_positions": [
+        119,
+        182,
+        234
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 3,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 520,
+      "center_residue": "ARG",
+      "center_target_position": 126,
+      "crystal_dsasa_sum": 57.94,
+      "crystal_meaningful_member_count": 2,
+      "exact_esm_dsasa_mean": 5.38,
+      "exact_esm_dsasa_sum": 16.139,
+      "exact_esm_holo_sasa_sum": 296.511,
+      "full_length_dsasa_sum": -56.93,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 3,
+      "member_pdb_residues": [
+        451,
+        520,
+        544
+      ],
+      "member_residue_labels": [
+        "ASN57",
+        "ARG126",
+        "ARG150"
+      ],
+      "member_target_positions": [
+        57,
+        126,
+        150
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 4,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 656,
+      "center_residue": "ASP",
+      "center_target_position": 262,
+      "crystal_dsasa_sum": 0.0,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 8.475,
+      "exact_esm_dsasa_sum": 16.95,
+      "exact_esm_holo_sasa_sum": 210.01,
+      "full_length_dsasa_sum": 3.06,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 2,
+      "member_pdb_residues": [
+        656,
+        660
+      ],
+      "member_residue_labels": [
+        "ASP262",
+        "HIS266"
+      ],
+      "member_target_positions": [
+        262,
+        266
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 5,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 550,
+      "center_residue": "GLU",
+      "center_target_position": 156,
+      "crystal_dsasa_sum": -2.18,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 6.514,
+      "exact_esm_dsasa_sum": 13.027,
+      "exact_esm_holo_sasa_sum": 130.103,
+      "full_length_dsasa_sum": -29.17,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 2,
+      "member_pdb_residues": [
+        550,
+        553
+      ],
+      "member_residue_labels": [
+        "GLU156",
+        "SER159"
+      ],
+      "member_target_positions": [
+        156,
+        159
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 6,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 596,
+      "center_residue": "MET",
+      "center_target_position": 202,
+      "crystal_dsasa_sum": 24.65,
+      "crystal_meaningful_member_count": 2,
+      "exact_esm_dsasa_mean": 5.656,
+      "exact_esm_dsasa_sum": 11.313,
+      "exact_esm_holo_sasa_sum": 123.341,
+      "full_length_dsasa_sum": -11.88,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 2,
+      "member_pdb_residues": [
+        481,
+        596
+      ],
+      "member_residue_labels": [
+        "CYS87",
+        "MET202"
+      ],
+      "member_target_positions": [
+        87,
+        202
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 7,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 409,
+      "center_residue": "GLY",
+      "center_target_position": 15,
+      "crystal_dsasa_sum": -18.74,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 5.309,
+      "exact_esm_dsasa_sum": 10.618,
+      "exact_esm_holo_sasa_sum": 144.34,
+      "full_length_dsasa_sum": 3.75,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 2,
+      "member_pdb_residues": [
+        407,
+        409
+      ],
+      "member_residue_labels": [
+        "GLU13",
+        "GLY15"
+      ],
+      "member_target_positions": [
+        13,
+        15
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 8,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 412,
+      "center_residue": "GLN",
+      "center_target_position": 18,
+      "crystal_dsasa_sum": -82.9,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 9.809,
+      "exact_esm_dsasa_sum": 9.809,
+      "exact_esm_holo_sasa_sum": 61.782,
+      "full_length_dsasa_sum": -4.88,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        412
+      ],
+      "member_residue_labels": [
+        "GLN18"
+      ],
+      "member_target_positions": [
+        18
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 9,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 406,
+      "center_residue": "LYS",
+      "center_target_position": 12,
+      "crystal_dsasa_sum": -11.18,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 8.998,
+      "exact_esm_dsasa_sum": 8.998,
+      "exact_esm_holo_sasa_sum": 127.735,
+      "full_length_dsasa_sum": 1.35,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        406
+      ],
+      "member_residue_labels": [
+        "LYS12"
+      ],
+      "member_target_positions": [
+        12
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 10,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 605,
+      "center_residue": "GLU",
+      "center_target_position": 211,
+      "crystal_dsasa_sum": 11.38,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 8.966,
+      "exact_esm_dsasa_sum": 8.966,
+      "exact_esm_holo_sasa_sum": 80.819,
+      "full_length_dsasa_sum": 1.52,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        605
+      ],
+      "member_residue_labels": [
+        "GLU211"
+      ],
+      "member_target_positions": [
+        211
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 11,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 621,
+      "center_residue": "LEU",
+      "center_target_position": 227,
+      "crystal_dsasa_sum": 8.99,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 8.606,
+      "exact_esm_dsasa_sum": 8.606,
+      "exact_esm_holo_sasa_sum": 71.628,
+      "full_length_dsasa_sum": -7.68,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        621
+      ],
+      "member_residue_labels": [
+        "LEU227"
+      ],
+      "member_target_positions": [
+        227
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 12,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 440,
+      "center_residue": "ASP",
+      "center_target_position": 46,
+      "crystal_dsasa_sum": -15.34,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 6.901,
+      "exact_esm_dsasa_sum": 6.901,
+      "exact_esm_holo_sasa_sum": 115.606,
+      "full_length_dsasa_sum": -9.62,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        440
+      ],
+      "member_residue_labels": [
+        "ASP46"
+      ],
+      "member_target_positions": [
+        46
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 13,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 543,
+      "center_residue": "THR",
+      "center_target_position": 149,
+      "crystal_dsasa_sum": 12.39,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 6.057,
+      "exact_esm_dsasa_sum": 6.057,
+      "exact_esm_holo_sasa_sum": 40.648,
+      "full_length_dsasa_sum": 13.01,
+      "full_length_meaningful_member_count": 1,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        543
+      ],
+      "member_residue_labels": [
+        "THR149"
+      ],
+      "member_target_positions": [
+        149
+      ],
+      "minimum_outward_normal_cosine": 0.25,
+      "patch_rank": 14,
+      "plane_half_thickness_angstrom": 7.0,
+      "three_source_meaningful_member_count": 0
+    }
+  ],
+  "raw_ca_sphere_diagnostic_patches": [
+    {
+      "center_pdb_residue": 412,
+      "center_residue": "GLN",
+      "center_target_position": 18,
+      "crystal_dsasa_sum": -34.62,
+      "crystal_meaningful_member_count": 5,
+      "exact_esm_dsasa_mean": 6.857,
+      "exact_esm_dsasa_sum": 61.714,
+      "exact_esm_holo_sasa_sum": 662.181,
+      "full_length_dsasa_sum": 1.78,
+      "full_length_meaningful_member_count": 1,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 9,
+      "member_pdb_residues": [
+        406,
+        407,
+        409,
+        412,
+        481,
+        550,
+        551,
+        553,
+        596
+      ],
+      "member_residue_labels": [
+        "LYS12",
+        "GLU13",
+        "GLY15",
+        "GLN18",
+        "CYS87",
+        "GLU156",
+        "TYR157",
+        "SER159",
+        "MET202"
+      ],
+      "member_target_positions": [
+        12,
+        13,
+        15,
+        18,
+        87,
+        156,
+        157,
+        159,
+        202
+      ],
+      "minimum_outward_normal_cosine": null,
+      "patch_rank": 1,
+      "plane_half_thickness_angstrom": null,
+      "three_source_meaningful_member_count": 1
+    },
+    {
+      "center_pdb_residue": 450,
+      "center_residue": "MET",
+      "center_target_position": 56,
+      "crystal_dsasa_sum": -6.74,
+      "crystal_meaningful_member_count": 2,
+      "exact_esm_dsasa_mean": 6.934,
+      "exact_esm_dsasa_sum": 69.344,
+      "exact_esm_holo_sasa_sum": 702.529,
+      "full_length_dsasa_sum": -43.67,
+      "full_length_meaningful_member_count": 1,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 10,
+      "member_pdb_residues": [
+        440,
+        450,
+        451,
+        459,
+        461,
+        513,
+        520,
+        521,
+        543,
+        544
+      ],
+      "member_residue_labels": [
+        "ASP46",
+        "MET56",
+        "ASN57",
+        "GLN65",
+        "TYR67",
+        "GLU119",
+        "ARG126",
+        "ASP127",
+        "THR149",
+        "ARG150"
+      ],
+      "member_target_positions": [
+        46,
+        56,
+        57,
+        65,
+        67,
+        119,
+        126,
+        127,
+        149,
+        150
+      ],
+      "minimum_outward_normal_cosine": null,
+      "patch_rank": 2,
+      "plane_half_thickness_angstrom": null,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 656,
+      "center_residue": "ASP",
+      "center_target_position": 262,
+      "crystal_dsasa_sum": 7.99,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 8.725,
+      "exact_esm_dsasa_sum": 34.901,
+      "exact_esm_holo_sasa_sum": 374.309,
+      "full_length_dsasa_sum": -9.03,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 4,
+      "member_pdb_residues": [
+        621,
+        628,
+        656,
+        660
+      ],
+      "member_residue_labels": [
+        "LEU227",
+        "THR234",
+        "ASP262",
+        "HIS266"
+      ],
+      "member_target_positions": [
+        227,
+        234,
+        262,
+        266
+      ],
+      "minimum_outward_normal_cosine": null,
+      "patch_rank": 3,
+      "plane_half_thickness_angstrom": null,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 605,
+      "center_residue": "GLU",
+      "center_target_position": 211,
+      "crystal_dsasa_sum": 11.38,
+      "crystal_meaningful_member_count": 1,
+      "exact_esm_dsasa_mean": 8.966,
+      "exact_esm_dsasa_sum": 8.966,
+      "exact_esm_holo_sasa_sum": 80.819,
+      "full_length_dsasa_sum": 1.52,
+      "full_length_meaningful_member_count": 0,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        605
+      ],
+      "member_residue_labels": [
+        "GLU211"
+      ],
+      "member_target_positions": [
+        211
+      ],
+      "minimum_outward_normal_cosine": null,
+      "patch_rank": 4,
+      "plane_half_thickness_angstrom": null,
+      "three_source_meaningful_member_count": 0
+    },
+    {
+      "center_pdb_residue": 576,
+      "center_residue": "SER",
+      "center_target_position": 182,
+      "crystal_dsasa_sum": -18.33,
+      "crystal_meaningful_member_count": 0,
+      "exact_esm_dsasa_mean": 6.142,
+      "exact_esm_dsasa_sum": 6.142,
+      "exact_esm_holo_sasa_sum": 42.482,
+      "full_length_dsasa_sum": 7.17,
+      "full_length_meaningful_member_count": 1,
+      "in_plane_radius_angstrom": 20.0,
+      "meaningful_exact_esm_member_count": 1,
+      "member_pdb_residues": [
+        576
+      ],
+      "member_residue_labels": [
+        "SER182"
+      ],
+      "member_target_positions": [
+        182
+      ],
+      "minimum_outward_normal_cosine": null,
+      "patch_rank": 5,
+      "plane_half_thickness_angstrom": null,
+      "three_source_meaningful_member_count": 0
+    }
+  ]
+}

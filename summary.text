@@ -1,0 +1,13 @@
+2026-08-27 initial GitHub-ready handoff
+
+- Created a portable BTK TKI-conditional nanobody repository from the shared
+  BTK workspace. The authoritative export is `/home/eqk3/btk_tki_conditional_nanobodies`
+  because the `pi_mg269` project filesystem was at 100% capacity.
+- Included the 2026-07-02 dashboard with all local structure assets, the
+  8FD9/1K2P kinase-domain structures, matched full-length AF3 holo/apo models,
+  BTK kinase-domain and full-length sequences, reference dSASA tables, current
+  candidate panels, and exact prior campaign/source snapshots.
+- Added path-independent delta-SASA/hotspot software, CPU tests, portable AF3
+  input staging, two-stage CPU-cache/packed-GPU templates, explicit filtering
+  documentation, provenance, and GitHub instructions.
+- No job was submitted, no GitHub remote was created, and nothing was pushed.

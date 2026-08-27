@@ -1,0 +1,48 @@
+{
+  "study_id": "btk_8fd9_xqq_clobe_esmfold2_e3b_sgd",
+  "status": "planned_requires_approved_core_overlay",
+  "purpose": "Generate CDR-mutated VHHs against the BTK 8FD9 kinase-domain holo complex, with acalabrutinib XQQ present during ESMFold2 folding and with downstream ligand-selectivity validation.",
+  "runner": {
+    "immutable_source": "/home/eqk3/generatorESMFold/oob-e1e3b-core",
+    "upstream_commit": "cf002f1d2fb9220a0918fc8c5ea4e3b56d28fbaf",
+    "edit_policy": "Do not edit this shared core. Create a separate BTK experimental worktree only after approval of CORE_EXTENSION_SPEC.md and LOSS_SPEC.md."
+  },
+  "inputs": {
+    "components": "inputs/holo_components.json",
+    "target_sequence": "inputs/btk_8fd9_chain_a.fasta",
+    "binder_prompts": "inputs/vhh_cdr_prompt.fasta",
+    "hotspot_map": "inputs/c_lobe_hotspots.tsv",
+    "hotspot_target_positions_1based": [161, 172, 173, 175, 176, 179, 209, 213, 214, 217, 219, 221]
+  },
+  "objective": {
+    "optimizer": {"name": "sgd", "mode": "unchanged_tutorial_sgd"},
+    "e3b": {
+      "enabled": true,
+      "weight": 0.5,
+      "num_contacts": 2,
+      "contact_cutoff_angstrom": 15.0,
+      "eligible_binder_positions": "all VHH positions, as in E3-B; only CDR positions receive sequence-logit gradients",
+      "epitope_scope": "BTK protein A only; XQQ is excluded"
+    },
+    "not_in_scope": ["E1", "hydrogen-bond loss", "SAM", "semi-greedy", "apo-negative loss", "direct ligand-contact loss"]
+  },
+  "validation": {
+    "holo_generator_context": "BTK kinase A + XQQ L + VHH B",
+    "required_downstream_states": [
+      "kinase-domain holo: BTK + XQQ + VHH",
+      "kinase-domain apo: BTK + VHH",
+      "full-length holo: BTK + XQQ + VHH",
+      "full-length apo: BTK + VHH"
+    ],
+    "source_rubric": "../handoff/SCORING_RUBRIC.md",
+    "acceptance_direction": "high holo confidence, lower apo confidence, and full-length contact consistency"
+  },
+  "gated_execution_plan": {
+    "cpu_preflight": "CCD XQQ resolution and prepared-token layout inspection",
+    "h200_gradient_diagnostic_seed": 7421,
+    "h200_smoke": ["holo_oob", "holo_e3b_sgd", "holo_oob_repeat"],
+    "matched_panel_seeds": {"start": 7421, "count": 15},
+    "production_seed_budget": "unallocated_pending_panel_review",
+    "output_root": "/home/eqk3/project_pi_mg269/eqk3/esmfold2_scratch/outputs/btk_holo_e3b_<UTC_TIMESTAMP>"
+  }
+}

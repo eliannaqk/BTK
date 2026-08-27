@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "btk-tki-conditional-nanobodies"
+version = "0.1.0"
+description = "Reproducible delta-SASA and filtering utilities for BTK TKI-conditional nanobody design"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "biotite>=0.40,<2",
+  "numpy>=1.23,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7",
+  "ruff>=0.5",
+]
+
+[project.scripts]
+btk-compute-dsasa = "btk_tki_nanobodies.cli:compute_dsasa_main"
+btk-rank-hotspots = "btk_tki_nanobodies.cli:rank_hotspots_main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

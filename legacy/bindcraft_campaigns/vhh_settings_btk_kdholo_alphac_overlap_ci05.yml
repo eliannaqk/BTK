@@ -1,0 +1,53 @@
+output:
+  dir: /home/eqk3/project_pi_ji225/eqk3/BTK/output/vhh_btk_kdholo_alphac_overlap_ci05
+  skip_animations: false
+  skip_pickle: false
+  skip_png: false
+target:
+  pdb: /home/eqk3/MDK_mber/BTK/data/btk/structures/pdb/8fd9_btk_chainA.pdb
+  name: BTK_8FD9_kdholo_alphac_overlap_ci05
+  chains: A
+  hotspots:
+    - A490
+    - A492
+    - A484
+    - A497
+binder:
+  masked_sequence: EVQLVESGGGLVQPGGSLRLSCAASG*********WFRQAPGKEREF***********NADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYC****************WGQGTLVTVSS
+stopping:
+  num_accepted: 100
+  max_trajectories: 2000
+filters:
+  min_iptm: 0.75
+  min_plddt: 0.7
+template:
+  sampling_temperature: 0.1
+  bias_temperature: 0.7
+trajectory:
+  update_esm_bias: true
+  hard_iters: 5
+  pssm_iters: 10
+  greedy_tries: 10
+loss:
+  weights_iptm: 0.1
+  weights_iptm_energy: 1.0
+  iptmenergy_lambda: 1.0
+  weights_pae_inter: 1.2
+  weights_con_inter: 0.5
+  weights_con_intra: 0.5
+  weights_hbond: 2.5
+  weights_salt_bridge: 2.0
+wandb:
+  project: BTK_bindecraft_campaigns
+  entity: eqk3
+  group: btk_kdholo_alphac_overlap_ci05
+  name: kdholo_alphac_overlap_ci05
+  job_type: campaign
+  tags:
+    - btk
+    - bindecraft
+    - kd_holo_ligand_bound
+    - full_length_kd_exposure_overlap
+    - alphac
+    - compact_ci05_settings
+    - no_lead_opt

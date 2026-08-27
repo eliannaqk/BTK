@@ -1,0 +1,6 @@
+center_target_position,center_pdb_residue,center_residue,in_plane_radius_angstrom,plane_half_thickness_angstrom,minimum_outward_normal_cosine,meaningful_exact_esm_member_count,member_target_positions,member_pdb_residues,member_residue_labels,exact_esm_dsasa_sum,exact_esm_dsasa_mean,exact_esm_holo_sasa_sum,full_length_meaningful_member_count,crystal_meaningful_member_count,three_source_meaningful_member_count,full_length_dsasa_sum,crystal_dsasa_sum,patch_rank
+18,412,GLN,20.0,,,9,"[12, 13, 15, 18, 87, 156, 157, 159, 202]","[406, 407, 409, 412, 481, 550, 551, 553, 596]","['LYS12', 'GLU13', 'GLY15', 'GLN18', 'CYS87', 'GLU156', 'TYR157', 'SER159', 'MET202']",61.714,6.857,662.181,1,5,1,1.78,-34.62,1
+56,450,MET,20.0,,,10,"[46, 56, 57, 65, 67, 119, 126, 127, 149, 150]","[440, 450, 451, 459, 461, 513, 520, 521, 543, 544]","['ASP46', 'MET56', 'ASN57', 'GLN65', 'TYR67', 'GLU119', 'ARG126', 'ASP127', 'THR149', 'ARG150']",69.344,6.934,702.529,1,2,0,-43.67,-6.74,2
+262,656,ASP,20.0,,,4,"[227, 234, 262, 266]","[621, 628, 656, 660]","['LEU227', 'THR234', 'ASP262', 'HIS266']",34.901,8.725,374.309,0,1,0,-9.03,7.99,3
+211,605,GLU,20.0,,,1,[211],[605],['GLU211'],8.966,8.966,80.819,0,1,0,1.52,11.38,4
+182,576,SER,20.0,,,1,[182],[576],['SER182'],6.142,6.142,42.482,1,0,0,7.17,-18.33,5

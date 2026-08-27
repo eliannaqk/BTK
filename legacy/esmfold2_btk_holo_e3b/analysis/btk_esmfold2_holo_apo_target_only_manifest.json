@@ -1,0 +1,12 @@
+[
+  {
+    "target_id": "btk_target_only_holo_xqq",
+    "label": "BTK kinase domain plus XQQ, no nanobody",
+    "af3_input_json": "/home/eqk3/MDK_mber/BTK/esmfold2_btk_holo_e3b/analysis/btk_esmfold2_holo_target_only_input.json"
+  },
+  {
+    "target_id": "btk_target_only_apo",
+    "label": "BTK kinase domain apo, no nanobody",
+    "af3_input_json": "/home/eqk3/MDK_mber/BTK/esmfold2_btk_holo_e3b/analysis/btk_esmfold2_apo_target_only_input.json"
+  }
+]

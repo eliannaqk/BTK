@@ -1,0 +1,36 @@
+patch_id,patch_label,category,res_id,hotspot,res_name,full_length_holo_sasa,full_length_apo_sasa,full_length_holo_minus_apo_dsasa,kd_only_holo_sasa,kd_only_apo_sasa,kd_only_holo_minus_apo_dsasa,full_over_kd_holo_sasa_ratio,holo_sasa_abs_diff,both_holo_exposed,similar_holo_exposure,full_length_holo_open,residue_use
+strict_alphaC_holo_open,Strict alphaC holo-open,candidate,489,A489,MET,175.74,65.59,110.15,14.78,128.29,-113.51,11.89,160.96,False,False,True,full_length_only_open
+strict_alphaC_holo_open,Strict alphaC holo-open,candidate,490,A490,ARG,184.12,104.45,79.66,125.52,100.0,25.53,1.467,58.6,True,True,True,keep
+strict_alphaC_holo_open,Strict alphaC holo-open,candidate,487,A487,ARG,124.0,99.05,24.95,48.61,114.78,-66.17,2.551,75.39,True,False,True,exposed_but_context_shifted
+strict_alphaC_holo_open,Strict alphaC holo-open,candidate,492,A492,ARG,204.56,187.59,16.98,202.95,191.43,11.52,1.008,1.61,True,True,True,keep
+strict_alphaC_holo_open,Strict alphaC holo-open,candidate,484,A484,ASN,86.83,72.86,13.97,107.37,74.25,33.12,0.809,20.54,True,True,True,keep
+alphaC_plus_A593,alphaC plus A593 bridge,candidate,489,A489,MET,175.74,65.59,110.15,14.78,128.29,-113.51,11.89,160.96,False,False,True,full_length_only_open
+alphaC_plus_A593,alphaC plus A593 bridge,candidate,490,A490,ARG,184.12,104.45,79.66,125.52,100.0,25.53,1.467,58.6,True,True,True,keep
+alphaC_plus_A593,alphaC plus A593 bridge,candidate,487,A487,ARG,124.0,99.05,24.95,48.61,114.78,-66.17,2.551,75.39,True,False,True,exposed_but_context_shifted
+alphaC_plus_A593,alphaC plus A593 bridge,candidate,492,A492,ARG,204.56,187.59,16.98,202.95,191.43,11.52,1.008,1.61,True,True,True,keep
+alphaC_plus_A593,alphaC plus A593 bridge,candidate,484,A484,ASN,86.83,72.86,13.97,107.37,74.25,33.12,0.809,20.54,True,True,True,keep
+alphaC_plus_A593,alphaC plus A593 bridge,candidate,593,A593,LEU,67.83,25.69,42.15,14.87,22.98,-8.11,4.562,52.96,False,False,True,full_length_only_open
+distal_clobe_strict,Distal C-lobe holo-open,candidate,617,A617,TYR,172.49,125.7,46.79,89.23,143.3,-54.07,1.933,83.26,True,True,True,keep
+distal_clobe_strict,Distal C-lobe holo-open,candidate,618,A618,ARG,113.37,96.95,16.42,104.11,114.95,-10.84,1.089,9.26,True,True,True,keep
+distal_clobe_strict,Distal C-lobe holo-open,candidate,624,A624,GLU,119.77,103.29,16.48,114.64,108.2,6.44,1.045,5.13,True,True,True,keep
+distal_clobe_strict,Distal C-lobe holo-open,candidate,588,A588,TRP,22.59,3.76,18.82,13.8,3.76,10.04,1.637,8.79,False,False,True,full_length_only_open
+distal_clobe_plus_bridge,Distal C-lobe plus bridge,candidate,617,A617,TYR,172.49,125.7,46.79,89.23,143.3,-54.07,1.933,83.26,True,True,True,keep
+distal_clobe_plus_bridge,Distal C-lobe plus bridge,candidate,618,A618,ARG,113.37,96.95,16.42,104.11,114.95,-10.84,1.089,9.26,True,True,True,keep
+distal_clobe_plus_bridge,Distal C-lobe plus bridge,candidate,624,A624,GLU,119.77,103.29,16.48,114.64,108.2,6.44,1.045,5.13,True,True,True,keep
+distal_clobe_plus_bridge,Distal C-lobe plus bridge,candidate,588,A588,TRP,22.59,3.76,18.82,13.8,3.76,10.04,1.637,8.79,False,False,True,full_length_only_open
+distal_clobe_plus_bridge,Distal C-lobe plus bridge,candidate,593,A593,LEU,67.83,25.69,42.15,14.87,22.98,-8.11,4.562,52.96,False,False,True,full_length_only_open
+distal_clobe_plus_bridge,Distal C-lobe plus bridge,candidate,595,A595,LYS,108.07,92.99,15.08,93.75,86.77,6.98,1.153,14.32,True,True,True,keep
+nlobe_mini,N-lobe holo-open mini-patch,candidate,444,A444,GLU,105.96,62.66,43.29,99.79,112.67,-12.88,1.062,6.17,True,True,True,keep
+nlobe_mini,N-lobe holo-open mini-patch,candidate,448,A448,VAL,83.82,58.13,25.69,75.71,57.78,17.93,1.107,8.11,True,True,True,keep
+nlobe_mini,N-lobe holo-open mini-patch,candidate,424,A424,GLN,133.31,105.86,27.45,110.05,105.55,4.5,1.211,23.26,True,True,True,keep
+patch1_edge,Patch1 edge holo-open,candidate,551,A551,TYR,78.27,35.67,42.61,79.78,24.06,55.73,0.981,1.51,True,True,True,keep
+patch1_edge,Patch1 edge holo-open,candidate,543,A543,SER,31.69,18.68,13.01,19.63,7.24,12.39,1.614,12.06,False,False,True,full_length_only_open
+patch1_edge,Patch1 edge holo-open,candidate,548,A548,ASP,47.19,39.2,7.98,69.76,84.73,-14.97,0.676,22.57,True,True,True,keep
+patch1_edge,Patch1 edge holo-open,candidate,560,A560,PRO,20.28,12.17,8.11,25.69,37.66,-11.98,0.789,5.41,True,True,True,keep
+alphaC_side_micro,alphaC-side micro-patch,candidate,496,A496,GLN,66.97,48.16,18.81,135.88,120.98,14.9,0.493,68.91,True,False,True,exposed_but_context_shifted
+alphaC_side_micro,alphaC-side micro-patch,candidate,497,A497,GLN,85.62,75.32,10.3,75.54,75.82,-0.28,1.133,10.08,True,True,True,keep
+avoid_old_patch3_closing,Avoid old patch3 closing residues,avoid,488,A488,GLU,68.59,136.12,-67.53,113.44,48.32,65.12,0.605,44.85,True,True,False,avoid_direction
+avoid_old_patch3_closing,Avoid old patch3 closing residues,avoid,491,A491,HIS,57.87,178.25,-120.38,130.35,58.38,71.96,0.444,72.48,True,False,False,avoid_direction
+avoid_patch1_closing_neighbors,Avoid patch1 closing neighbors,avoid,571,A571,TYR,86.21,168.82,-82.62,146.12,144.22,1.89,0.59,59.91,True,True,False,avoid_direction
+avoid_patch1_closing_neighbors,Avoid patch1 closing neighbors,avoid,572,A572,SER,3.06,64.94,-61.88,69.37,14.44,54.93,0.044,66.31,False,False,False,avoid_direction
+avoid_patch1_closing_neighbors,Avoid patch1 closing neighbors,avoid,574,A574,PHE,43.13,63.92,-20.79,58.15,11.29,46.86,0.742,15.02,True,True,False,avoid_direction
