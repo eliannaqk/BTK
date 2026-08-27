@@ -10,4 +10,10 @@
 - Added path-independent delta-SASA/hotspot software, CPU tests, portable AF3
   input staging, two-stage CPU-cache/packed-GPU templates, explicit filtering
   documentation, provenance, and GitHub instructions.
-- No job was submitted, no GitHub remote was created, and nothing was pushed.
+- No HPC job was submitted for this packaging task.
+- Initialized Git, configured `git@github.com:eliannaqk/BTK.git` as `origin`,
+  and pushed the initial collaborator handoff to the `main` branch.
+- A clean-clone integrity check exposed Git line-ending normalization in seven
+  legacy/reference CSV files. Updated `.gitattributes` to preserve their bytes,
+  renormalized the index, and enabled automatic GitHub Pages setup in the Pages
+  workflow so the dashboard can deploy without a manual repository-settings step.
