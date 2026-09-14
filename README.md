@@ -51,6 +51,28 @@ MINT, Rosetta, MM/GBSA terms, sequences, and available structures. The page's
 filtering overview is supplemented by `website/FILTERING.html` and
 `docs/FILTERING.md`.
 
+## Recreate the captured ESMFold2 environment
+
+The root `requirements.txt` is a full, pinned snapshot of
+`/home/eqk3/ESMFold2/.venv`, captured with Python 3.12.11. It is intended for
+Linux/CUDA 12 systems and is separate from the small dependency set needed by
+the portable BTK utilities. Two commit-pinned dependencies are private GitHub
+repositories, so installation requires SSH access to the `eliannaqk` account.
+Model weights, AlphaFold databases, feature caches, and other large runtime
+data are not included.
+
+```bash
+git clone git@github.com:eliannaqk/BTK.git
+cd BTK
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip==26.1.2
+python -m pip install -r requirements.txt
+```
+
+For only the portable BTK analysis tools and tests, use
+`python -m pip install -e '.[dev]'` instead.
+
 ## Recompute delta-SASA
 
 The maintained implementation removes ligand, water, and all other

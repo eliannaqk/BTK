@@ -19,3 +19,22 @@
 - GitHub CI passed. GitHub Pages requires an owner/maintainer to select GitHub
   Actions as the publishing source; the workflow is manual-only until that
   one-time setting is enabled, and the exact steps are in `docs/GITHUB_SETUP.md`.
+
+2026-09-14 reproducible ESMFold2 environment snapshot
+
+- Captured all 279 installed entries from
+  `/home/eqk3/ESMFold2/.venv/bin/python -m pip freeze --all` into the root
+  `requirements.txt`; the source interpreter was Python 3.12.11.
+- Replaced five machine-local `file://` references with portable exact version
+  pins or a commit-pinned Git source. Preserved the recorded commits for
+  `af3pipe`, Biohub `esm`, AlphaFold3, and Biohub `transformers`. The two
+  private repositories require GitHub SSH access.
+- Documented the clone, virtual-environment, and install commands in
+  `README.md`. Model weights, AlphaFold databases, caches, and the `.venv`
+  directory itself remain excluded.
+- Validation: pip parsed all 279 requirement lines; `PYTHONPATH=src
+  /home/eqk3/ESMFold2/.venv/bin/python -m pytest -q` passed all 5 tests with
+  two existing CIF fallback warnings. A separate unconstrained dev install
+  resolved Biotite 1.7.1 and was killed by the host during the SASA test after
+  two passes; the captured Biotite 1.5.0 environment completed the suite.
+- No HPC job was submitted for this packaging task.
