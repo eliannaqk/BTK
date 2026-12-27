@@ -38,3 +38,24 @@
   resolved Biotite 1.7.1 and was killed by the host during the SASA test after
   two passes; the captured Biotite 1.5.0 environment completed the suite.
 - No HPC job was submitted for this packaging task.
+
+2026-12-26 manifest generator
+
+- Added `scripts/generate_manifest.py`, which rebuilds `MANIFEST.sha256`
+  using the same file-selection rules as `scripts/verify_repository.py`
+  (same ignored directories, same `.pyc`/`.pyo` and `*.egg-info` exclusions,
+  manifest itself omitted, rows sorted by relative path).
+- The repository previously shipped a verifier but no generator; the manifest
+  had been produced once by hand when the export was staged, so any added or
+  edited tracked file failed verification until it was rebuilt by hand.
+- Noted that the verifier's walk does not consult `.gitignore`, so scratch
+  files under `results/` are included and must be cleared before regenerating
+  or verifying.
+- Validation: on an unmodified tree the generator reproduced the paths and
+  digests of all 183 rows of the committed `MANIFEST.sha256`. The manifest
+  in this commit was rebuilt from the committed file bytes (184 rows).
+  On the Bouchet cluster (login node, Python 3.14 venv, Biotite 1.8.0 from
+  `python -m pip install -e '.[dev]'`), `pytest` passed all 5 tests with the
+  two existing CIF fallback warnings, and `python scripts/verify_repository.py`
+  reported 185 files.
+- No HPC job was submitted for this change.
